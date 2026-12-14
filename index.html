@@ -1736,7 +1736,7 @@ function renderHist() {
         right.className = "h-pct";
         right.append(pct(c.saves, c.shots));
         const small = document.createElement("small");
-        const rating = assess(m.events || [], m.age);
+        const rating = assess(m.events || [], m.age, m.level);
         small.textContent = (c.shots ? c.saves + " av " + c.shots + " skott" : "inga skott") +
             (rating && rating.reliable ? " · " + rating.short : "");
         right.appendChild(small);
@@ -1930,7 +1930,7 @@ function renderSeason() {
     });
 
     const tc = { great: 0, good: 0, ok: 0, low: 0 };
-    ms.forEach(m => { const r = assess(m.events || [], m.age); if (r && r.reliable) tc[r.tier]++; });
+    ms.forEach(m => { const r = assess(m.events || [], m.age, m.level); if (r && r.reliable) tc[r.tier]++; });
     const tg = $("sTiers");
     tg.textContent = "";
     tg.append(
@@ -1998,18 +1998,18 @@ $("fSeason").addEventListener("change", renderSeason);
 $("fLevel").addEventListener("change", renderSeason);
 
 /* ---------- Ålder och bedömning (v2) ---------- */
-const BKEY = "malvakt-bench-v2-1";
+const BKEY = "malvakt-bench-v2-2";
 
 // Räddningsprocent där bedömningen byter nivå: [godkänt från, bra från, mycket bra från].
 // Vuxennivån utgår från Svenska Superligan. Yngre åldrar är uppskattningar och kan ändras i appen.
 const BANDS = [
-    { from: 0,  to: 9,  label: "Upp till 9 år",   t: [45, 55, 65] },
-    { from: 10, to: 11, label: "10–11 år",        t: [50, 60, 70] },
-    { from: 12, to: 13, label: "12–13 år",        t: [55, 65, 73] },
-    { from: 14, to: 15, label: "14–15 år",        t: [60, 69, 76] },
-    { from: 16, to: 17, label: "16–17 år",        t: [64, 72, 79] },
-    { from: 18, to: 20, label: "18–20 år",        t: [67, 75, 81] },
-    { from: 21, to: 99, label: "21 år och äldre", t: [70, 77, 83] }
+    { from: 0,  to: 9,  label: "Upp till 9 år (Grön)",   t: [45, 55, 65] },
+    { from: 10, to: 12, label: "10–12 år (Blå)",         t: [45, 55, 65] },
+    { from: 13, to: 14, label: "13–14 år (Röd, yngre)",  t: [52, 62, 72] },
+    { from: 15, to: 16, label: "15–16 år (Röd, äldre)",  t: [58, 68, 76] },
+    { from: 17, to: 20, label: "17–20 år (Svart)",       t: [65, 70, 77] },
+    { from: 21, to: 99, label: "Senior, bredd",          t: [66, 72, 80] },
+    { from: 21, to: 99, label: "Senior, elit (Herr/Dam)", t: [73, 76, 81], elit: true }
 ];
 const TIERS = {
     low:   { label: "Under förväntat för åldern", short: "Under förväntat" },
@@ -2041,14 +2041,17 @@ function ageOf(v) {
     return Number.isFinite(n) && n >= 4 && n <= 60 ? n : null;
 }
 
-function bandIdx(age) { return BANDS.findIndex(b => age >= b.from && age <= b.to); }
+function bandIdx(age, level) {
+    const elit = level === "Herr" || level === "Dam";
+    return BANDS.findIndex(b => age >= b.from && age <= b.to && !!b.elit === (elit && age >= 21));
+}
 
 // Bedömning av en match utifrån ålder. null om ålder eller skott saknas.
-function assess(events, ageVal) {
+function assess(events, ageVal, level) {
     const age = ageOf(ageVal);
     const c = counts(events || []);
     if (age === null || !c.shots) return null;
-    const i = bandIdx(age);
+    const i = bandIdx(age, level);
     const t = bench[i].slice().sort((a, b) => a - b);
     const p = Math.round(c.saves / c.shots * 100);
     const tier = p >= t[2] ? "great" : p >= t[1] ? "good" : p >= t[0] ? "ok" : "low";
@@ -2096,7 +2099,7 @@ function scalePos(v) { return Math.min(100, Math.max(0, (v - SCALE_MIN) / (100 -
 function showAssessment(snap) {
     const body = $("asmBody");
     body.textContent = "";
-    const a = assess(snap.events, snap.age);
+    const a = assess(snap.events, snap.age, snap.level);
 
     if (!a) {
         const c = counts(snap.events || []);
