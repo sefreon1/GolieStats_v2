@@ -616,6 +616,7 @@
             <button type="button" class="sec" id="bAssess">Visa bedömning</button>
         </div>
         <button type="button" class="link" id="bBench">Riktvärden per ålder</button>
+        <button type="button" class="link" id="bBackup">Backup av historik</button>
         <div class="teams">
             <input type="text" id="home" placeholder="Hemmalag" aria-label="Hemmalag">
             <input type="text" id="away" placeholder="Bortalag" aria-label="Bortalag">
@@ -978,6 +979,24 @@
         <div class="sheet-actions">
             <button type="button" class="sec" id="asmBench">Riktvärden</button>
             <button type="button" class="primary" id="asmClose">Stäng</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Backup -->
+<dialog id="backupSheet" aria-labelledby="bkTitle">
+    <div class="sheet">
+        <h2 id="bkTitle">Backup av historik</h2>
+        <p class="hint" id="bkInfo"></p>
+        <p class="note">Sparar alla matcher och riktvärden i en fil. Datan ligger annars bara i den här webbläsaren och försvinner om webbplatsdata rensas. Spara filen på en säker plats, till exempel i Drive eller på datorn.</p>
+        <div class="sheet-actions">
+            <button type="button" class="primary" id="bkSave">Spara backup</button>
+            <button type="button" class="sec" id="bkLoad">Hämta backup</button>
+        </div>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <p class="note" id="bkMsg" role="status"></p>
+        <div class="sheet-actions">
+            <button type="button" class="sec" id="bkClose">Stäng</button>
         </div>
     </div>
 </dialog>
@@ -2237,6 +2256,99 @@ $("bnReset").addEventListener("click", () => {
 });
 assessSheet.addEventListener("click", e => { if (e.target === assessSheet) closeDlg(assessSheet); });
 benchSheet.addEventListener("click", e => { if (e.target === benchSheet) closeDlg(benchSheet); });
+
+/* ---------- Backup (v2) ---------- */
+const backupSheet = $("backupSheet");
+let backupHandle = null; // filen som valts i den här sessionen (bara webbläsare som stöder det)
+
+function backupInfo() {
+    $("bkInfo").textContent = hist.length + (hist.length === 1 ? " match" : " matcher") + " i historiken.";
+}
+function backupMsg(t) { $("bkMsg").textContent = t; }
+
+function backupData() {
+    return { app: "malvakt-v2", version: 1, exported: new Date().toISOString(), hist: hist, bench: bench };
+}
+
+async function saveBackup() {
+    const text = JSON.stringify(backupData(), null, 1);
+    const name = "malvakt-backup-" + today() + ".json";
+    try {
+        if (window.showSaveFilePicker) {
+            if (!backupHandle) {
+                backupHandle = await window.showSaveFilePicker({
+                    suggestedName: name,
+                    types: [{ description: "Backup", accept: { "application/json": [".json"] } }]
+                });
+            }
+            const w = await backupHandle.createWritable();
+            await w.write(text);
+            await w.close();
+            backupMsg("Sparat i " + backupHandle.name + ". Nästa gång skrivs samma fil över.");
+            return;
+        }
+    } catch (e) {
+        if (e && e.name === "AbortError") { backupHandle = null; return; }
+        backupHandle = null; // faller tillbaka på vanlig nedladdning
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    backupMsg("Filen " + name + " är hämtad. Nya sparningar får nya filer eller nummer i namnet.");
+}
+
+function validBackup(d) {
+    return d && d.app === "malvakt-v2" && Array.isArray(d.hist) &&
+        d.hist.every(m => m && typeof m === "object" && typeof m.id === "string" && Array.isArray(m.events));
+}
+
+function applyBackup(d, replaceAll) {
+    if (replaceAll) {
+        hist = d.hist;
+    } else {
+        d.hist.forEach(m => {
+            const i = hist.findIndex(x => x.id === m.id);
+            if (i < 0) hist.push(m);
+            else if ((m.savedAt || 0) > (hist[i].savedAt || 0)) hist[i] = m;
+        });
+    }
+    if (Array.isArray(d.bench) && d.bench.length === BANDS.length &&
+        d.bench.every(r => Array.isArray(r) && r.length === 3 && r.every(n => Number.isFinite(Number(n))))) {
+        bench = d.bench.map(r => r.map(Number));
+        persistBench();
+    }
+    persistHist();
+    fillNames();
+    renderHist();
+    renderSeason();
+    backupInfo();
+}
+
+$("bBackup").addEventListener("click", () => { backupMsg(""); backupInfo(); openDlg(backupSheet); });
+$("bkClose").addEventListener("click", () => closeDlg(backupSheet));
+backupSheet.addEventListener("click", e => { if (e.target === backupSheet) closeDlg(backupSheet); });
+$("bkSave").addEventListener("click", saveBackup);
+$("bkLoad").addEventListener("click", () => { $("bkFile").value = ""; $("bkFile").click(); });
+$("bkFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+        let d = null;
+        try { d = JSON.parse(String(r.result)); } catch (err) { /* ogiltig */ }
+        if (!validBackup(d)) { backupMsg("Filen är ingen giltig backup från appen."); return; }
+        const n = d.hist.length;
+        const replaceAll = confirm("Backupen innehåller " + n + " matcher.\n\nOK = ersätt all historik med backupen.\nAvbryt = lägg bara till matcher som saknas.");
+        applyBackup(d, replaceAll);
+        backupMsg(replaceAll ? "Historiken ersattes med backupen (" + n + " matcher)." : "Saknade matcher lades till. Totalt " + hist.length + " matcher.");
+    };
+    r.onerror = () => backupMsg("Filen kunde inte läsas.");
+    r.readAsText(f);
+});
 
 /* ---------- Bild ---------- */
 function fileName(withDetails) {
