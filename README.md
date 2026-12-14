@@ -6,7 +6,7 @@ Nytt i v2 jämfört med v1:
 - **Säsong:** summering per målvakt, säsong (börjar 1 augusti) och **nivå**, med formkurva och jämförelse mellan alla nivåer
 - **Minuter per period:** t.ex. 8 minuter i P2 om målvakten byttes ut
 - **Period just nu:** varje registrering märks med P1–P3, med statistik per period
-- **Spelläge:** lika, övertal eller undertal, med egen statistik
+- **Spelläge:** Lika, Powerplay eller Boxplay, med egen statistik
 - **Zoner:** valfritt val av var räddningen gjordes, med räddningsprocent per zon
 - **Utkast och passningar:** lyckat eller misslyckat
 - **Anteckning** per match, **datumfält** och namnförslag på målvakt

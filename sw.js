@@ -1,6 +1,6 @@
 // Nätverk först, så uppdateringar når användaren direkt.
 // Finns inget nät används sparad kopia, så appen öppnas även offline.
-const CACHE = "malvakt-v2-3";
+const CACHE = "malvakt-v2-5";
 const FILES = [
     "./",
     "index.html",

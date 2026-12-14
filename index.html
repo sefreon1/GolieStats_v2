@@ -92,6 +92,12 @@
         min-height: 48px;
         color-scheme: dark;
     }
+    .chk {
+        display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px;
+        background: #1b1f26; border: 1px solid #333a45; border-radius: 10px;
+        font-size: 16px; color: #e9ecf0; cursor: pointer;
+    }
+    .chk input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: #8fb3a0; }
     select {
         font: inherit;
         font-size: 16px;
@@ -604,11 +610,7 @@
             </select>
         </div>
         <div class="teams">
-            <select id="hard" aria-label="Svårighet">
-                <option value=""></option>
-                <option value="inte">Inte svår</option>
-                <option value="svar">Svår</option>
-            </select>
+            <label class="chk"><input type="checkbox" id="hard"> Svår match</label>
             <input type="date" id="mdate" aria-label="Matchens datum">
         </div>
         <div class="teams">
@@ -652,8 +654,8 @@
                 <div><dt>Solknappen (håll skärmen tänd)</dt><dd>Tryck på solknappen bredvid i-knappen så stannar skärmen tänd medan appen är öppen. Knappen blir gul när den är på. Tryck igen för att stänga av. Det kräver att appen körs från webbadressen och ger snabbare batteriförbrukning. Byter du app eller låser telefonen släpps spärren, och appen tar den automatiskt igen när du kommer tillbaka.</dd></div>
                 <div><dt>Spelade minuter per period</dt><dd>Skriv hur många minuter målvakten spelade i varje period. Blev målvakten utbytt efter 8 minuter i P2 skriver du 8, och 0 om perioden inte spelades. Speltiden på kortet är summan.</dd></div>
                 <div><dt>Period just nu</dt><dd>Tryck P1, P2 eller P3 över knapparna. Varje räddning, mål och utspel märks då med perioden, så att du ser hur målvakten presterar i början och slutet av matchen. Byt period när den nya börjar.</dd></div>
-                <div><dt>Spelläge just nu</dt><dd>Välj Övertal eller Undertal (för det egna laget) medan det pågår, och Lika när det är jämnt. Skotten märks och visas separat.</dd></div>
-                <div><dt>Ange var räddningen gjordes</dt><dd>Slå på knappen så frågar appen efter varje räddning var den gjordes. Du kan hoppa över. Då får du räddningsprocent per zon.</dd></div>
+                <div><dt>Spelläge just nu</dt><dd>Välj Powerplay (laget har fler på planen) eller Boxplay (laget har färre) medan det pågår, och Lika när det är jämnt. Skotten märks och visas separat.</dd></div>
+                <div><dt>Ange detaljer för räddningen</dt><dd>Slå på knappen så öppnas en ruta efter varje räddning. Där väljer du var den gjordes (till exempel högt vänster, hjälm, hand/arm, lågt ben eller slängning) och varifrån skottet kom. Allt är valfritt, och du trycker Klar. Då får du räddningsprocent per plats och per skottyp.</dd></div>
                 <div><dt>Utkast / passning</dt><dd>Registrera målvaktens utspel som lyckat eller misslyckat. Det ingår inte i räddningsstatistiken.</dd></div>
                 <div><dt>Anteckning</dt><dd>Fri text om matchen. Den sparas i historiken men visas inte på bilden.</dd></div>
                 <div><dt>Ålder och bedömning</dt><dd>Fyll i målvaktens ålder. När du sparar matchen får du en bedömning av räddningsprocenten för åldern: under förväntat, godkänt, bra eller mycket bra. Du kan också trycka Visa bedömning när som helst. Med färre än 8 skott är bedömningen preliminär.</dd></div>
@@ -671,7 +673,7 @@
             <label class="minutes pm"><input type="number" id="pm1" inputmode="numeric" min="0" max="60" aria-label="Spelade minuter period 2"><span>P2 min</span></label>
             <label class="minutes pm"><input type="number" id="pm2" inputmode="numeric" min="0" max="60" aria-label="Spelade minuter period 3"><span>P3 min</span></label>
         </div>
-        <button type="button" class="sec" id="bZones" aria-pressed="false">Ange var räddningen gjordes: av</button>
+        <button type="button" class="sec" id="bZones" aria-pressed="false">Ange detaljer för räddningen: av</button>
         <textarea id="note" rows="2" placeholder="Anteckning om matchen (visas inte på bilden)" aria-label="Anteckning om matchen"></textarea>
     </section>
 
@@ -730,8 +732,8 @@
         <p class="lbl">Spelläge just nu</p>
         <div class="trio">
             <button type="button" class="chip" data-pp="" aria-pressed="true">Lika</button>
-            <button type="button" class="chip" data-pp="o" aria-pressed="false">Övertal</button>
-            <button type="button" class="chip" data-pp="u" aria-pressed="false">Undertal</button>
+            <button type="button" class="chip" data-pp="o" aria-pressed="false">Powerplay</button>
+            <button type="button" class="chip" data-pp="u" aria-pressed="false">Boxplay</button>
         </div>
     </section>
 
@@ -785,8 +787,10 @@
         <div class="grid tight" id="pGrid"></div>
         <p class="sec-label">Spelläge</p>
         <div class="grid tight" id="mGrid"></div>
-        <p class="sec-label" id="zLabel" hidden>Zoner (räddningar och mål)</p>
+        <p class="sec-label" id="zLabel" hidden>Var räddningarna gjordes</p>
         <div class="grid tight" id="zGrid" hidden></div>
+        <p class="sec-label" id="oLabel" hidden>Varifrån skotten kom</p>
+        <div class="grid tight" id="oGrid" hidden></div>
         <p class="fine">Siffran är räddningsprocent och inom parentes räddningar/skott.</p>
     </section>
 
@@ -870,8 +874,10 @@
             <div class="grid tight" id="sP"></div>
             <p class="sec-label">Spelläge</p>
             <div class="grid tight" id="sM"></div>
-            <p class="sec-label" id="sZL" hidden>Zoner (räddningar och mål)</p>
+            <p class="sec-label" id="sZL" hidden>Var räddningarna gjordes</p>
             <div class="grid tight" id="sZ" hidden></div>
+            <p class="sec-label" id="sOL" hidden>Varifrån skotten kom</p>
+            <div class="grid tight" id="sO" hidden></div>
             <p class="fine" id="sFine"></p>
         </section>
     </div>
@@ -955,18 +961,14 @@
 <!-- Var gjordes räddningen -->
 <dialog id="zoneSheet" aria-labelledby="zsTitle">
     <div class="sheet">
-        <h2 id="zsTitle">Var gjordes räddningen?</h2>
-        <p class="hint">Vänster och höger sett från målvakten</p>
-        <div class="goal-grid" role="group" aria-label="Var gjordes räddningen">
-            <button type="button" class="opt" data-zone="hv">Högt vänster</button>
-            <button type="button" class="opt" data-zone="oh">Över huvud</button>
-            <button type="button" class="opt" data-zone="hh">Högt höger</button>
-            <button type="button" class="opt" data-zone="lv">Lågt vänster</button>
-            <button type="button" class="opt" data-zone="mb">Mellan benen</button>
-            <button type="button" class="opt" data-zone="lh">Lågt höger</button>
-        </div>
+        <h2 id="zsTitle">Räddningen</h2>
+        <p class="hint">Vänster och höger sett från målvakten. Allt är valfritt.</p>
+        <p class="sec-label">Var gjordes räddningen?</p>
+        <div class="how-grid" id="zsWhere" role="group" aria-label="Var gjordes räddningen"></div>
+        <p class="sec-label">Varifrån kom skottet?</p>
+        <div class="how-grid" id="zsHow" role="group" aria-label="Varifrån kom skottet"></div>
         <div class="sheet-foot">
-            <button type="button" class="sec" id="zsSkip">Hoppa över</button>
+            <button type="button" class="primary" id="zsSkip">Klar</button>
         </div>
     </div>
 </dialog>
@@ -1035,6 +1037,17 @@
 const KEY = "malvakt-stats-v2-1";
 const LABELS = ["P1", "P2", "P3"];
 const WHERE = { hv: "Högt vänster", oh: "Över huvud", hh: "Högt höger", lv: "Lågt vänster", mb: "Mellan benen", lh: "Lågt höger" };
+// Var räddningen gjordes (nya val). Äldre räddningar kan ha de gamla nycklarna, som visas bara om de används.
+const SAVE_WHERE = {
+    hv: "Högt vänster", hh: "Högt höger", hj: "Hjälm", mp: "Mitt på",
+    av: "Hand/arm vänster", ah: "Hand/arm höger", lbv: "Lågt ben vänster", lbh: "Lågt ben höger",
+    slv: "Slängning vänster", slh: "Slängning höger"
+};
+const ZONE_LABEL = Object.assign({}, SAVE_WHERE, { oh: "Över huvud", lv: "Lågt vänster", mb: "Mellan benen", lh: "Lågt höger" });
+const SAVE_HOW = {
+    ut: "Skott utifrån", nara: "Skott nära", sida: "Skott från sidan", fram: "Skott framifrån",
+    bakom: "Bakom mål", retur: "På retur", straff: "Straff", frislag: "Frislag"
+};
 const HOW = {
     ut: "Skott utifrån", nara: "Skott nära", sida: "Skott från sidan", fram: "Skott framifrån",
     bakom: "Bakom mål", retur: "På retur", fri: "Friläge", straff: "Straff", frislag: "Frislag"
@@ -1166,8 +1179,8 @@ function renderDetails() {
         box.appendChild(where);
         const extra = [];
         if (g.p !== undefined && g.p !== null) extra.push("P" + (g.p + 1));
-        if (g.pp === "u") extra.push("Undertal");
-        if (g.pp === "o") extra.push("Övertal");
+        if (g.pp === "u") extra.push("Boxplay");
+        if (g.pp === "o") extra.push("Powerplay");
         if (list2.length || extra.length) {
             const how = document.createElement("span");
             how.className = "g-how";
@@ -1192,7 +1205,6 @@ function render() {
     const lv = [];
     if (st.level) lv.push("Nivå " + st.level);
     if (st.hard === "svar" || st.hard === true) lv.push("Svår match");
-    else if (st.hard === "inte") lv.push("Inte svår");
     $("cLevel").textContent = lv.join(" · ");
     $("cLevel").hidden = !lv.length;
     const rt = resultText();
@@ -1243,7 +1255,7 @@ function render() {
         chip.setAttribute("aria-pressed", chip.dataset.pp === (st.pp || "") ? "true" : "false");
     });
     $("bZones").setAttribute("aria-pressed", st.zones ? "true" : "false");
-    $("bZones").textContent = st.zones ? "Ange var räddningen gjordes: på" : "Ange var räddningen gjordes: av";
+    $("bZones").textContent = st.zones ? "Ange detaljer för räddningen: på" : "Ange detaljer för räddningen: av";
 
     $("bSaveM").textContent = st.editId ? "Uppdatera match i historiken" : "Spara match i historiken";
 
@@ -1251,7 +1263,7 @@ function render() {
     renderPeriodCard();
 }
 
-const LEVELS = ["C", "B", "A", "DJ", "Jas", "Herr B", "Herr", "Dam B", "Dam"];
+const LEVELS = ["C", "B", "A", "DJ", "HJ", "Jas", "Herr B", "Herr", "Dam B", "Dam"];
 
 function fillLevels() {
     const sel = $("level");
@@ -1267,7 +1279,7 @@ function fillLevels() {
         sel.appendChild(o);
     });
     sel.value = LEVELS.includes(st.level) ? st.level : "";
-    $("hard").value = st.hard === true ? "svar" : (st.hard === "svar" || st.hard === "inte" ? st.hard : "");
+    $("hard").checked = st.hard === true || st.hard === "svar";
 }
 
 function syncInputs() {
@@ -1351,7 +1363,7 @@ $("bNew").addEventListener("click", () => {
 });
 
 $("level").addEventListener("change", e => { st.level = e.target.value; persist(); render(); });
-$("hard").addEventListener("change", e => { st.hard = e.target.value; persist(); render(); });
+$("hard").addEventListener("change", e => { st.hard = e.target.checked ? "svar" : ""; persist(); render(); });
 $("mdate").addEventListener("input", e => { st.date = e.target.value || today(); persist(); render(); });
 $("keeper").addEventListener("input", e => { st.keeper = e.target.value; persist(); render(); });
 $("home").addEventListener("input", e => { st.home = e.target.value; persist(); render(); });
@@ -1485,7 +1497,7 @@ function statTile(label, evs, cls) {
 
 const isShot = e => e.t === "k" || e.t === "r" || e.t === "g";
 
-// Fyller rutor för period, spelläge och zoner. box = { p, m, z, zl }
+// Fyller rutor för period, spelläge, zoner och varifrån skotten kom. box = { p, m, z, zl, o, ol }
 function fillBreakdown(events, pmin, box) {
     box.p.textContent = "";
     [0, 1, 2].forEach(i => {
@@ -1496,7 +1508,7 @@ function fillBreakdown(events, pmin, box) {
     if (unknown.some(isShot)) box.p.appendChild(statTile("Period okänd", unknown, "two"));
 
     box.m.textContent = "";
-    [["Lika", ""], ["Övertal", "o"], ["Undertal", "u"]].forEach(([label, key]) => {
+    [["Lika", ""], ["Powerplay", "o"], ["Boxplay", "u"]].forEach(([label, key]) => {
         box.m.appendChild(statTile(label, events.filter(e => (e.pp || "") === key), "two"));
     });
 
@@ -1505,8 +1517,19 @@ function fillBreakdown(events, pmin, box) {
     box.zl.hidden = withZone.length === 0;
     box.z.hidden = withZone.length === 0;
     if (withZone.length) {
-        Object.keys(WHERE).forEach(k => {
-            box.z.appendChild(statTile(WHERE[k], events.filter(e => e.where === k && isShot(e)), "two"));
+        Object.keys(ZONE_LABEL).forEach(k => {
+            const evs = events.filter(e => e.where === k && isShot(e));
+            if (k in SAVE_WHERE || evs.length) box.z.appendChild(statTile(ZONE_LABEL[k], evs, "two"));
+        });
+    }
+
+    const withHow = events.filter(e => (e.t === "k" || e.t === "r") && hows(e).length);
+    box.o.textContent = "";
+    box.ol.hidden = withHow.length === 0;
+    box.o.hidden = withHow.length === 0;
+    if (withHow.length) {
+        Object.keys(SAVE_HOW).forEach(k => {
+            box.o.appendChild(statTile(SAVE_HOW[k], events.filter(e => isShot(e) && hows(e).includes(k)), "two"));
         });
     }
 }
@@ -1515,7 +1538,7 @@ function renderPeriodCard() {
     const has = st.events.some(isShot);
     $("periodArea").hidden = !has;
     if (!has) return;
-    fillBreakdown(st.events, st.pmin, { p: $("pGrid"), m: $("mGrid"), z: $("zGrid"), zl: $("zLabel") });
+    fillBreakdown(st.events, st.pmin, { p: $("pGrid"), m: $("mGrid"), z: $("zGrid"), zl: $("zLabel"), o: $("oGrid"), ol: $("oLabel") });
 }
 
 /* Period, spelläge, minuter, anteckning, zoner */
@@ -1555,20 +1578,52 @@ distSheet.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", 
 $("dsCancel").addEventListener("click", () => closeDlg(distSheet));
 distSheet.addEventListener("click", e => { if (e.target === distSheet) closeDlg(distSheet); });
 
-/* Var räddningen gjordes (valfritt) */
+/* Var och hur räddningen gjordes (valfritt) */
 const zoneSheet = $("zoneSheet");
 let zoneTarget = null;
-function openZone(ev) { zoneTarget = ev; openDlg(zoneSheet); }
-zoneSheet.querySelectorAll("[data-zone]").forEach(b => b.addEventListener("click", () => {
-    if (zoneTarget) zoneTarget.where = b.dataset.zone;
-    zoneTarget = null;
-    buzz();
-    persist();
-    render();
-    closeDlg(zoneSheet);
-}));
+
+function paintZone() {
+    zoneSheet.querySelectorAll("[data-zone]").forEach(b =>
+        b.setAttribute("aria-pressed", zoneTarget && zoneTarget.where === b.dataset.zone ? "true" : "false"));
+    zoneSheet.querySelectorAll("[data-how]").forEach(b =>
+        b.setAttribute("aria-pressed", zoneTarget && hows(zoneTarget).includes(b.dataset.how) ? "true" : "false"));
+}
+
+function buildZoneSheet() {
+    const w = $("zsWhere"), h = $("zsHow");
+    Object.keys(SAVE_WHERE).forEach(k => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.dataset.zone = k; b.textContent = SAVE_WHERE[k];
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+            if (!zoneTarget) return;
+            zoneTarget.where = zoneTarget.where === k ? undefined : k;
+            if (zoneTarget.where === undefined) delete zoneTarget.where;
+            buzz(); persist(); render(); paintZone();
+        });
+        w.appendChild(b);
+    });
+    Object.keys(SAVE_HOW).forEach(k => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.dataset.how = k; b.textContent = SAVE_HOW[k];
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+            if (!zoneTarget) return;
+            const cur = hows(zoneTarget).slice();
+            const at = cur.indexOf(k);
+            if (at >= 0) cur.splice(at, 1); else cur.push(k);
+            if (cur.length) zoneTarget.how = cur; else delete zoneTarget.how;
+            buzz(); persist(); render(); paintZone();
+        });
+        h.appendChild(b);
+    });
+}
+buildZoneSheet();
+
+function openZone(ev) { zoneTarget = ev; paintZone(); openDlg(zoneSheet); }
 $("zsSkip").addEventListener("click", () => { zoneTarget = null; closeDlg(zoneSheet); });
 zoneSheet.addEventListener("click", e => { if (e.target === zoneSheet) { zoneTarget = null; closeDlg(zoneSheet); } });
+zoneSheet.addEventListener("close", () => { zoneTarget = null; });
 
 /* ---------- Historik och säsong (v2) ---------- */
 const HKEY = "malvakt-hist-v2-1";
@@ -1980,7 +2035,7 @@ function renderSeason() {
         "Ett mål kan ha flera situationer och räknas då i flera rutor.";
 
     const pm = [0, 1, 2].map(i => ms.reduce((s, m) => s + pminOf(m)[i], 0));
-    fillBreakdown(all, pm, { p: $("sP"), m: $("sM"), z: $("sZ"), zl: $("sZL") });
+    fillBreakdown(all, pm, { p: $("sP"), m: $("sM"), z: $("sZ"), zl: $("sZL"), o: $("sO"), ol: $("sOL") });
 
     const pts = ms
         .map(m => { const k = counts(m.events || []); return { v: k.shots ? (k.saves / k.shots) * 100 : null, date: m.date }; })
