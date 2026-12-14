@@ -2307,13 +2307,14 @@ function validBackup(d) {
 }
 
 function applyBackup(d, replaceAll) {
+    d.hist.forEach(m => { if (typeof m.savedAt !== "string") m.savedAt = m.savedAt ? new Date(m.savedAt).toISOString() : ""; });
     if (replaceAll) {
         hist = d.hist;
     } else {
         d.hist.forEach(m => {
             const i = hist.findIndex(x => x.id === m.id);
             if (i < 0) hist.push(m);
-            else if ((m.savedAt || 0) > (hist[i].savedAt || 0)) hist[i] = m;
+            else if ((m.savedAt || "") > (hist[i].savedAt || "")) hist[i] = m;
         });
     }
     if (Array.isArray(d.bench) && d.bench.length === BANDS.length &&
