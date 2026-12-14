@@ -543,6 +543,35 @@
     .h-note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #c9ced6; white-space: pre-wrap; }
     .filters select:nth-child(3) { grid-column: 1 / -1; }
 
+    /* ---------- Bedömning (v2) ---------- */
+    .verdict { border-radius: 14px; padding: 14px; background: #101216; border: 2px solid #333a45; }
+    .verdict .v-label { font-size: 20px; font-weight: 700; }
+    .verdict .v-sub { margin-top: 2px; font-size: 14px; color: #9aa3b0; }
+    .verdict.t-low { border-color: #cf3f38; }
+    .verdict.t-ok { border-color: #f2b632; }
+    .verdict.t-good { border-color: #7fc99a; }
+    .verdict.t-great { border-color: #2fa863; }
+    .scale-wrap { position: relative; margin: 26px 0 0; }
+    .scale { display: flex; height: 14px; border-radius: 7px; overflow: hidden; }
+    .scale span { display: block; height: 100%; }
+    .mk {
+        position: absolute;
+        top: -12px;
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-top: 10px solid #e9ecf0;
+        transform: translateX(-7px);
+    }
+    .ticks { position: relative; height: 18px; margin-top: 2px; font-size: 12px; color: #9aa3b0; }
+    .ticks span { position: absolute; transform: translateX(-50%); }
+    .points { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; color: #c9ced6; }
+    .bench { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 8px; align-items: center; }
+    .bench .b-h { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: #9aa3b0; }
+    .bench .b-l { font-size: 14px; }
+    .bench input { padding: 8px 4px; min-height: 44px; text-align: center; }
+
     button:focus-visible, input:focus-visible, a:focus-visible {
         outline: 3px solid #8ab4ff;
         outline-offset: 2px;
@@ -583,6 +612,11 @@
             <input type="date" id="mdate" aria-label="Matchens datum">
         </div>
         <div class="teams">
+            <input type="number" id="age" inputmode="numeric" min="4" max="60" placeholder="Målvaktens ålder (år)" aria-label="Målvaktens ålder i år">
+            <button type="button" class="sec" id="bAssess">Visa bedömning</button>
+        </div>
+        <button type="button" class="link" id="bBench">Riktvärden per ålder</button>
+        <div class="teams">
             <input type="text" id="home" placeholder="Hemmalag" aria-label="Hemmalag">
             <input type="text" id="away" placeholder="Bortalag" aria-label="Bortalag">
         </div>
@@ -621,6 +655,8 @@
                 <div><dt>Ange var räddningen gjordes</dt><dd>Slå på knappen så frågar appen efter varje räddning var den gjordes. Du kan hoppa över. Då får du räddningsprocent per zon.</dd></div>
                 <div><dt>Utkast / passning</dt><dd>Registrera målvaktens utspel som lyckat eller misslyckat. Det ingår inte i räddningsstatistiken.</dd></div>
                 <div><dt>Anteckning</dt><dd>Fri text om matchen. Den sparas i historiken men visas inte på bilden.</dd></div>
+                <div><dt>Ålder och bedömning</dt><dd>Fyll i målvaktens ålder. När du sparar matchen får du en bedömning av räddningsprocenten för åldern: under förväntat, godkänt, bra eller mycket bra. Du kan också trycka Visa bedömning när som helst. Med färre än 8 skott är bedömningen preliminär.</dd></div>
+                <div><dt>Riktvärden per ålder</dt><dd>Gränserna för varje nivå och ålder. Förvalen är uppskattningar, så justera dem efter er erfarenhet. Ändringarna sparas i telefonen.</dd></div>
                 <div><dt>Returkontroll</dt><dd>Andelen räddningar där målvakten höll kvar bollen.</dd></div>
                 <div><dt>Spara bild</dt><dd>Sparar statistikkortet som en bild, utan målinformationen.</dd></div>
                 <div><dt>Insläppta mål (längst ner)</dt><dd>Visar hur många mål som gick in på varje plats och i varje situation, samt en lista där varje mål är en rad med plats och alla valda situationer. Ett mål med flera situationer räknas i flera rutor. Den delen ingår inte i Spara bild.</dd></div>
@@ -817,6 +853,9 @@
             <div class="grid" id="sGrid"></div>
             <p class="sec-label">Per nivå – alla nivåer i urvalet</p>
             <div class="grid tight" id="sLevels"></div>
+            <p class="sec-label">Matchbedömningar efter ålder</p>
+            <div class="grid cols2" id="sTiers"></div>
+            <p class="fine">Räknar matcher med ålder angiven och minst 8 skott.</p>
             <p class="sec-label">Form – räddningsprocent per match</p>
             <p class="fine" id="sChartNote" hidden></p>
             <svg class="chart" id="sChart" viewBox="0 0 360 170" role="img" aria-label="Räddningsprocent per match" hidden></svg>
@@ -931,6 +970,32 @@
     </div>
 </dialog>
 
+<!-- Bedömning -->
+<dialog id="assessSheet" aria-labelledby="asmTitle">
+    <div class="sheet">
+        <h2 id="asmTitle">Bedömning</h2>
+        <div id="asmBody"></div>
+        <div class="sheet-actions">
+            <button type="button" class="sec" id="asmBench">Riktvärden</button>
+            <button type="button" class="primary" id="asmClose">Stäng</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Riktvärden per ålder -->
+<dialog id="benchSheet" aria-labelledby="bnTitle">
+    <div class="sheet">
+        <h2 id="bnTitle">Riktvärden per ålder</h2>
+        <p class="hint">Räddningsprocent där bedömningen byter nivå. Ändra så att det passar ert lag.</p>
+        <div class="bench" id="benchTable"></div>
+        <p class="note">Förvalen är uppskattningar och inte officiella gränser. Nivån för 21 år och äldre utgår från Svenska Superligan, där snittet säsongen 2024/25 var cirka 77 % och de bästa säsongerna ligger kring 83–86 %. Nivåerna för yngre åldrar är uppskattningar, eftersom inga officiella riktvärden per ålder hittades. Räddningsprocent säger också mer ju fler skott som registrerats.</p>
+        <div class="sheet-actions">
+            <button type="button" class="sec" id="bnReset">Återställ</button>
+            <button type="button" class="primary" id="bnClose">Klar</button>
+        </div>
+    </div>
+</dialog>
+
 <!-- Färdig bild -->
 <dialog id="imgDlg" aria-labelledby="idTitle">
     <div class="sheet">
@@ -997,7 +1062,7 @@ function defaults() {
         act: 0, pp: "", zones: false, note: "",
         minutes: 60,
         match: "", keeper: "", level: "", hard: "", home: "", away: "", homeScore: "", awayScore: "",
-        date: today(), editId: "", savedSig: "",
+        date: today(), editId: "", savedSig: "", age: "",
         armed: false,
         wake: false
     };
@@ -1195,6 +1260,7 @@ function syncInputs() {
     $("as").value = st.awayScore ?? "";
     [0, 1, 2].forEach(i => { $("pm" + i).value = st.pmin[i]; });
     $("note").value = st.note || "";
+    $("age").value = st.age ?? "";
     $("mdate").value = st.date || today();
 }
 
@@ -1251,11 +1317,12 @@ $("bNew").addEventListener("click", () => {
         ? "Matchen är inte sparad i historiken. Börja ny match ändå? Räknarna nollställs."
         : "Börja ny match? Räknarna nollställs.";
     if (!confirm(ask)) return;
-    const keepWake = st.wake, keepKeeper = st.keeper, keepZones = st.zones;
+    const keepWake = st.wake, keepKeeper = st.keeper, keepZones = st.zones, keepAge = st.age;
     const full = Math.max(...st.pmin, 0) || 20;
     st = defaults();
     st.wake = keepWake;
     st.keeper = keepKeeper;
+    st.age = keepAge;
     st.zones = keepZones;
     st.pmin = [full, full, full];
     syncInputs();
@@ -1515,6 +1582,7 @@ function snapshot() {
         awayScore: st.awayScore ?? "",
         pmin: st.pmin.slice(),
         note: (st.note || "").trim(),
+        age: st.age ?? "",
         minutes: st.minutes,
         events: JSON.parse(JSON.stringify(st.events))
     };
@@ -1578,7 +1646,7 @@ function saveMatch() {
     persist();
     render();
     fillNames();
-    say(i >= 0 ? "Matchen uppdaterades i historiken." : "Matchen sparades i historiken.");
+    maybeAssess(snap, i >= 0 ? "Matchen uppdaterades i historiken." : "Matchen sparades i historiken.");
 }
 
 function openMatch(id) {
@@ -1602,6 +1670,7 @@ function openMatch(id) {
     st.awayScore = m.awayScore ?? "";
     st.pmin = pminOf(m);
     st.note = m.note || "";
+    st.age = m.age ?? "";
     st.events = JSON.parse(JSON.stringify(m.events || []));
     syncInputs();
     render();
@@ -1660,14 +1729,16 @@ function renderHist() {
         title.textContent = matchLabel(m);
         const sub = document.createElement("span");
         sub.className = "h-sub";
-        sub.textContent = [formatDate(m.date), m.keeper, m.level ? "Nivå " + m.level : ""].filter(Boolean).join(" · ");
+        sub.textContent = [formatDate(m.date), m.keeper, m.age ? m.age + " år" : "", m.level ? "Nivå " + m.level : ""].filter(Boolean).join(" · ");
         left.append(title, sub);
 
         const right = document.createElement("span");
         right.className = "h-pct";
         right.append(pct(c.saves, c.shots));
         const small = document.createElement("small");
-        small.textContent = c.shots ? c.saves + " av " + c.shots + " skott" : "inga skott";
+        const rating = assess(m.events || [], m.age);
+        small.textContent = (c.shots ? c.saves + " av " + c.shots + " skott" : "inga skott") +
+            (rating && rating.reliable ? " · " + rating.short : "");
         right.appendChild(small);
 
         main.append(left, right);
@@ -1858,6 +1929,17 @@ function renderSeason() {
             cc.shots ? "(" + cc.saves + "/" + cc.shots + ")" : ""));
     });
 
+    const tc = { great: 0, good: 0, ok: 0, low: 0 };
+    ms.forEach(m => { const r = assess(m.events || [], m.age); if (r && r.reliable) tc[r.tier]++; });
+    const tg = $("sTiers");
+    tg.textContent = "";
+    tg.append(
+        tileEl("Mycket bra", tc.great, "two"),
+        tileEl("Bra", tc.good, "two"),
+        tileEl("Godkänt", tc.ok, "two"),
+        tileEl("Under förväntat", tc.low, "two")
+    );
+
     const dg = $("sDist");
     dg.textContent = "";
     dg.append(
@@ -1914,6 +1996,244 @@ $("bSaveM").addEventListener("click", saveMatch);
 $("fKeeper").addEventListener("change", renderSeason);
 $("fSeason").addEventListener("change", renderSeason);
 $("fLevel").addEventListener("change", renderSeason);
+
+/* ---------- Ålder och bedömning (v2) ---------- */
+const BKEY = "malvakt-bench-v2-1";
+
+// Räddningsprocent där bedömningen byter nivå: [godkänt från, bra från, mycket bra från].
+// Vuxennivån utgår från Svenska Superligan. Yngre åldrar är uppskattningar och kan ändras i appen.
+const BANDS = [
+    { from: 0,  to: 9,  label: "Upp till 9 år",   t: [45, 55, 65] },
+    { from: 10, to: 11, label: "10–11 år",        t: [50, 60, 70] },
+    { from: 12, to: 13, label: "12–13 år",        t: [55, 65, 73] },
+    { from: 14, to: 15, label: "14–15 år",        t: [60, 69, 76] },
+    { from: 16, to: 17, label: "16–17 år",        t: [64, 72, 79] },
+    { from: 18, to: 20, label: "18–20 år",        t: [67, 75, 81] },
+    { from: 21, to: 99, label: "21 år och äldre", t: [70, 77, 83] }
+];
+const TIERS = {
+    low:   { label: "Under förväntat för åldern", short: "Under förväntat" },
+    ok:    { label: "Godkänt för åldern",         short: "Godkänt" },
+    good:  { label: "Bra för åldern",             short: "Bra" },
+    great: { label: "Mycket bra för åldern",      short: "Mycket bra" }
+};
+const MIN_SHOTS = 8;
+
+function loadBench() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(BKEY) || "null");
+        if (Array.isArray(raw) && raw.length === BANDS.length &&
+            raw.every(r => Array.isArray(r) && r.length === 3 && r.every(n => Number.isFinite(Number(n))))) {
+            return raw.map(r => r.map(Number));
+        }
+    } catch (e) { /* lagring är valfri */ }
+    return BANDS.map(b => b.t.slice());
+}
+
+let bench = loadBench();
+
+function persistBench() {
+    try { localStorage.setItem(BKEY, JSON.stringify(bench)); } catch (e) { /* ignoreras */ }
+}
+
+function ageOf(v) {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) && n >= 4 && n <= 60 ? n : null;
+}
+
+function bandIdx(age) { return BANDS.findIndex(b => age >= b.from && age <= b.to); }
+
+// Bedömning av en match utifrån ålder. null om ålder eller skott saknas.
+function assess(events, ageVal) {
+    const age = ageOf(ageVal);
+    const c = counts(events || []);
+    if (age === null || !c.shots) return null;
+    const i = bandIdx(age);
+    const t = bench[i].slice().sort((a, b) => a - b);
+    const p = Math.round(c.saves / c.shots * 100);
+    const tier = p >= t[2] ? "great" : p >= t[1] ? "good" : p >= t[0] ? "ok" : "low";
+    return { age, band: i, t, p, c, tier, label: TIERS[tier].label, short: TIERS[tier].short, reliable: c.shots >= MIN_SHOTS };
+}
+
+function insights(snap, a) {
+    const c = a.c, out = [];
+    if (!a.reliable) {
+        out.push("Bara " + c.shots + " skott. Procenten svänger mycket med så få skott, så bedömningen är preliminär.");
+    }
+    if (c.saves >= 4) {
+        out.push("Höll kvar bollen på " + c.keep + " av " + c.saves + " räddningar (returkontroll " + pct(c.keep, c.saves) + ").");
+    }
+    if (c.fri > 0) {
+        out.push("Räddade " + c.fri + (c.fri === 1 ? " friläge." : " frilägen."));
+    }
+    const ps = [0, 1, 2].map(i => {
+        const k = counts(snap.events.filter(e => e.p === i));
+        return { i, shots: k.shots, p: k.shots ? Math.round(k.saves / k.shots * 100) : null };
+    }).filter(x => x.shots >= 3);
+    if (ps.length >= 2) {
+        const best = ps.reduce((x, y) => y.p > x.p ? y : x);
+        const worst = ps.reduce((x, y) => y.p < x.p ? y : x);
+        if (best.p - worst.p >= 10) {
+            out.push("Starkast i P" + (best.i + 1) + " (" + best.p + " %), svagast i P" + (worst.i + 1) + " (" + worst.p + " %).");
+        }
+    }
+    if (snap.hard === "svar" || snap.hard === true) {
+        out.push("Matchen markerades som svår. Tolka siffran med det i åtanke.");
+    }
+    return out;
+}
+
+function div(cls, text) {
+    const d = document.createElement("div");
+    if (cls) d.className = cls;
+    if (text !== undefined) d.textContent = text;
+    return d;
+}
+
+const SCALE_MIN = 30;
+function scalePos(v) { return Math.min(100, Math.max(0, (v - SCALE_MIN) / (100 - SCALE_MIN) * 100)); }
+
+function showAssessment(snap) {
+    const body = $("asmBody");
+    body.textContent = "";
+    const a = assess(snap.events, snap.age);
+
+    if (!a) {
+        const c = counts(snap.events || []);
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = c.shots
+            ? "Fyll i målvaktens ålder för att få en bedömning."
+            : "Registrera några skott först, så kan matchen bedömas.";
+        body.appendChild(p);
+        openDlg($("assessSheet"));
+        return;
+    }
+
+    const head = div("verdict t-" + a.tier);
+    head.appendChild(div("v-label", a.label + (a.reliable ? "" : " (preliminärt)")));
+    head.appendChild(div("v-sub", "Räddningsprocent " + a.p + " % (" + a.c.saves + " av " + a.c.shots + " skott) · " + a.age + " år"));
+    body.appendChild(head);
+
+    // Skala med nivåerna och en markör för matchens procent
+    const wrap = div("scale-wrap");
+    const bar = div("scale");
+    const cuts = [SCALE_MIN, a.t[0], a.t[1], a.t[2], 100];
+    const colors = ["#cf3f38", "#f2b632", "#7fc99a", "#2fa863"];
+    for (let i = 0; i < 4; i++) {
+        const s = document.createElement("span");
+        s.style.width = Math.max(0, scalePos(cuts[i + 1]) - scalePos(cuts[i])) + "%";
+        s.style.background = colors[i];
+        bar.appendChild(s);
+    }
+    const mk = div("mk");
+    mk.style.left = scalePos(a.p) + "%";
+    wrap.append(bar, mk);
+    body.appendChild(wrap);
+
+    const ticks = div("ticks");
+    a.t.forEach(v => {
+        const s = document.createElement("span");
+        s.textContent = v + "%";
+        s.style.left = scalePos(v) + "%";
+        ticks.appendChild(s);
+    });
+    body.appendChild(ticks);
+
+    const ref = document.createElement("p");
+    ref.className = "hint";
+    ref.textContent = "Riktvärden för " + BANDS[a.band].label + ": godkänt från " + a.t[0] + " %, bra från " + a.t[1] +
+        " %, mycket bra från " + a.t[2] + " %. Förvalen är uppskattningar och kan ändras.";
+    body.appendChild(ref);
+
+    const list = insights(snap, a);
+    if (list.length) {
+        const ul = document.createElement("ul");
+        ul.className = "points";
+        list.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+        body.appendChild(ul);
+    }
+    openDlg($("assessSheet"));
+}
+
+// Efter sparad match: visa bedömning om ålder och skott finns, annars en hjälptext
+function maybeAssess(snap, msg) {
+    const c = counts(snap.events || []);
+    if (!c.shots) { say(msg); return; }
+    if (ageOf(snap.age) === null) {
+        say(msg + " Fyll i målvaktens ålder för att få en bedömning.");
+        return;
+    }
+    say(msg);
+    showAssessment(snap);
+}
+
+/* Riktvärden */
+function renderBench() {
+    const box = $("benchTable");
+    box.textContent = "";
+    const names = ["godkänt från", "bra från", "mycket bra från"];
+    ["Ålder", "Godkänt från", "Bra från", "Mycket bra från"].forEach(h => box.appendChild(div("b-h", h)));
+    BANDS.forEach((b, i) => {
+        box.appendChild(div("b-l", b.label));
+        [0, 1, 2].forEach(j => {
+            const inp = document.createElement("input");
+            inp.type = "number";
+            inp.inputMode = "numeric";
+            inp.min = 0;
+            inp.max = 100;
+            inp.value = bench[i][j];
+            inp.setAttribute("aria-label", b.label + ", " + names[j] + " procent");
+            inp.addEventListener("input", () => {
+                const n = parseInt(inp.value, 10);
+                if (Number.isFinite(n)) {
+                    bench[i][j] = Math.min(100, Math.max(0, n));
+                    persistBench();
+                }
+            });
+            box.appendChild(inp);
+        });
+    });
+}
+
+function openBench() { renderBench(); openDlg($("benchSheet")); }
+
+$("age").addEventListener("input", e => {
+    const n = parseInt(e.target.value, 10);
+    st.age = Number.isFinite(n) ? n : "";
+    persist();
+    render();
+});
+
+// Känd målvakt utan angiven ålder: hämta åldern från senaste sparade matchen
+$("keeper").addEventListener("change", () => {
+    if (ageOf(st.age) !== null) return;
+    const name = (st.keeper || "").trim();
+    if (!name) return;
+    const m = hist.slice()
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+        .find(x => x.keeper === name && ageOf(x.age) !== null);
+    if (m) {
+        st.age = m.age;
+        $("age").value = m.age;
+        persist();
+        render();
+    }
+});
+
+const assessSheet = $("assessSheet"), benchSheet = $("benchSheet");
+$("bAssess").addEventListener("click", () => showAssessment(snapshot()));
+$("bBench").addEventListener("click", openBench);
+$("asmBench").addEventListener("click", () => { closeDlg(assessSheet); openBench(); });
+$("asmClose").addEventListener("click", () => closeDlg(assessSheet));
+$("bnClose").addEventListener("click", () => closeDlg(benchSheet));
+$("bnReset").addEventListener("click", () => {
+    bench = BANDS.map(b => b.t.slice());
+    persistBench();
+    renderBench();
+});
+assessSheet.addEventListener("click", e => { if (e.target === assessSheet) closeDlg(assessSheet); });
+benchSheet.addEventListener("click", e => { if (e.target === benchSheet) closeDlg(benchSheet); });
 
 /* ---------- Bild ---------- */
 function fileName(withDetails) {

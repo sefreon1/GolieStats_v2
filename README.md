@@ -11,3 +11,4 @@ Nytt i v2 jämfört med v1:
 - **Utkast och passningar:** lyckat eller misslyckat
 - **Anteckning** per match, **datumfält** och namnförslag på målvakt
 - Egen lagringsnyckel, så v1 och v2 påverkar inte varandra
+- **Ålder och bedömning:** fyll i målvaktens ålder, så får du en bedömning av räddningsprocenten för åldern när matchen sparas (under förväntat, godkänt, bra, mycket bra). Gränserna per ålder är uppskattningar och kan ändras i appen. Säsongsvyn visar hur många matcher som hamnat på varje nivå.
