@@ -1,6 +1,6 @@
 {
-  "name": "Målvaktsstatistik",
-  "short_name": "Målvakt",
+  "name": "Målvaktsstatistik v2",
+  "short_name": "Målvakt v2",
   "description": "Registrera målvaktsstatistik i innebandy och spara den som bild.",
   "lang": "sv",
   "start_url": "./",

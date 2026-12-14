@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Målvakt">
-<title>Målvaktsstatistik</title>
+<meta name="apple-mobile-web-app-title" content="Målvakt v2">
+<title>Målvaktsstatistik v2</title>
 
 <style>
     * { box-sizing: border-box; }
@@ -453,6 +453,62 @@
         color: #7d8795;
     }
 
+    /* ---------- Flikar och vyer (v2) ---------- */
+    .view { display: grid; gap: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab {
+        min-height: 48px;
+        border-radius: 10px;
+        border: 1px solid #333a45;
+        background: #1b1f26;
+        color: #9aa3b0;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+    .tab[aria-pressed="true"] {
+        background: #d4ebd9;
+        border-color: #d4ebd9;
+        color: #14171c;
+    }
+    .empty-d { margin: 0; font-size: 15px; color: #9aa3b0; }
+    .view-h { margin: 0; font-size: 20px; font-weight: 700; }
+    .view-h .sub { font-size: 15px; font-weight: 500; color: #9aa3b0; }
+
+    .hlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .hitem {
+        background: #1b1f26;
+        border: 1px solid #333a45;
+        border-radius: 14px;
+        padding: 6px 14px;
+    }
+    .hmain {
+        width: 100%;
+        min-height: 56px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        background: none;
+        border: 0;
+        padding: 6px 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+    .h-title { display: block; font-size: 16px; font-weight: 700; }
+    .h-sub { display: block; margin-top: 2px; font-size: 13px; color: #9aa3b0; }
+    .h-pct { font-size: 22px; font-weight: 700; text-align: right; }
+    .h-pct small { display: block; font-size: 12px; font-weight: 500; color: #9aa3b0; }
+    .hact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; padding: 4px 0 8px; }
+
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+
     button:focus-visible, input:focus-visible, a:focus-visible {
         outline: 3px solid #8ab4ff;
         outline-offset: 2px;
@@ -467,19 +523,31 @@
 <body>
 <main class="app">
 
+    <nav class="tabs" aria-label="Vyer">
+        <button type="button" class="tab" data-v="match" aria-pressed="true">Match</button>
+        <button type="button" class="tab" data-v="hist" aria-pressed="false">Historik</button>
+        <button type="button" class="tab" data-v="season" aria-pressed="false">Säsong</button>
+    </nav>
+
+    <div class="view" id="viewMatch">
+
     <!-- Matchinfo -->
     <section class="setup" aria-label="Matchinfo">
         <div class="teams">
-            <input type="text" id="keeper" placeholder="Målvakt (namn)" aria-label="Målvaktens namn">
+            <input type="text" id="keeper" list="keeperNames" autocomplete="off" placeholder="Målvakt (namn)" aria-label="Målvaktens namn">
+            <datalist id="keeperNames"></datalist>
             <select id="level" aria-label="Matchens nivå">
                 <option value=""></option>
             </select>
         </div>
-        <select id="hard" aria-label="Svårighet">
-            <option value=""></option>
-            <option value="inte">Inte svår</option>
-            <option value="svar">Svår</option>
-        </select>
+        <div class="teams">
+            <select id="hard" aria-label="Svårighet">
+                <option value=""></option>
+                <option value="inte">Inte svår</option>
+                <option value="svar">Svår</option>
+            </select>
+            <input type="date" id="mdate" aria-label="Matchens datum">
+        </div>
         <div class="teams">
             <input type="text" id="home" placeholder="Hemmalag" aria-label="Hemmalag">
             <input type="text" id="away" placeholder="Bortalag" aria-label="Bortalag">
@@ -507,7 +575,11 @@
                 <div><dt>Mål i öppen bur</dt><dd>Används när målvakten är uttagen och motståndaren gör mål i tomt mål. Det räknas separat och påverkar inte målvaktens skott, mål, räddningar eller procent.</dd></div>
                 <div><dt>Assist / mål av målvakt</dt><dd>Tryck på knappen och välj Mål efter utkast, Assist eller Mål. Det sparas i statistiken och visas på kortet, men påverkar inte målvaktens skott, räddningar eller procent.</dd></div>
                 <div><dt>Ångra</dt><dd>Tar bort den senaste registreringen, även ett mål.</dd></div>
-                <div><dt>Ny match</dt><dd>Nollställer allt och börjar en ny match.</dd></div>
+                <div><dt>Ny match</dt><dd>Nollställer allt och börjar en ny match. Målvaktens namn och periodlängden finns kvar. Är matchen inte sparad i historiken får du en varning först.</dd></div>
+                <div><dt>Datum</dt><dd>Matchens datum. Ändra det för att lägga in en match i efterhand. Datumet styr vilken säsong matchen hamnar i, och säsongen börjar 1 augusti.</dd></div>
+                <div><dt>Spara match i historiken</dt><dd>Sparar matchen i telefonen så att den finns kvar efter Ny match. Öppnar du en sparad match och ändrar något uppdateras den i stället för att dubbleras.</dd></div>
+                <div><dt>Historik</dt><dd>Lista med sparade matcher, nyast först. Tryck på en match för att öppna och ändra den, eller ta bort den.</dd></div>
+                <div><dt>Säsong</dt><dd>Summerar sparade matcher per målvakt och säsong: räddningsprocent, returkontroll, insläppta mål per 60 minuter, var målen kommer in och en formkurva. Procenten räknas på alla skott tillsammans, inte som snitt av matchernas procent.</dd></div>
                 <div><dt>Solknappen (håll skärmen tänd)</dt><dd>Tryck på solknappen bredvid i-knappen så stannar skärmen tänd medan appen är öppen. Knappen blir gul när den är på. Tryck igen för att stänga av. Det kräver att appen körs från webbadressen och ger snabbare batteriförbrukning. Byter du app eller låser telefonen släpps spärren, och appen tar den automatiskt igen när du kommer tillbaka.</dd></div>
                 <div><dt>P1 P2 P3 och periodlängd</dt><dd>Välj vilka perioder målvakten spelade och skriv periodlängden i rutan bredvid (15–20 minuter). Speltiden på kortet blir antal valda perioder gånger periodlängden, till exempel P1 och P2 med 15 minuter ger 30 minuter.</dd></div>
                 <div><dt>Returkontroll</dt><dd>Andelen räddningar där målvakten höll kvar bollen.</dd></div>
@@ -604,6 +676,7 @@
         <button type="button" class="sec" id="bNew">Ny match</button>
     </div>
 
+    <button type="button" class="primary" id="bSaveM">Spara match i historiken</button>
     <button type="button" class="primary" id="bSave">Spara bild</button>
     <button type="button" class="sec" id="bShare" hidden>Dela bild</button>
 
@@ -649,6 +722,37 @@
     <button type="button" class="sec" id="bShareD" hidden>Dela med detaljer</button>
 
     <p class="msg" role="status"></p>
+
+    </div>
+
+    <!-- Historik -->
+    <div class="view" id="viewHist" hidden>
+        <h2 class="view-h">Sparade matcher <span class="sub" id="hCount"></span></h2>
+        <p class="empty-d" id="hEmpty">Inga sparade matcher än. Fyll i en match och tryck Spara match i historiken.</p>
+        <ul class="hlist" id="hList"></ul>
+    </div>
+
+    <!-- Säsong -->
+    <div class="view" id="viewSeason" hidden>
+        <div class="filters">
+            <select id="fKeeper" aria-label="Målvakt"></select>
+            <select id="fSeason" aria-label="Säsong"></select>
+        </div>
+        <p class="empty-d" id="sEmpty"></p>
+        <section class="card" id="sBody" hidden aria-label="Säsongsöversikt">
+            <div class="who" id="sTitle"></div>
+            <div class="periods-text" id="sSub"></div>
+            <div class="grid" id="sGrid"></div>
+            <p class="sec-label">Form – räddningsprocent per match</p>
+            <p class="fine" id="sChartNote" hidden></p>
+            <svg class="chart" id="sChart" viewBox="0 0 360 170" role="img" aria-label="Räddningsprocent per match" hidden></svg>
+            <p class="sec-label">Var gick bollen in</p>
+            <div class="grid tight" id="sWhere"></div>
+            <p class="sec-label">Situation</p>
+            <div class="grid tight" id="sHow"></div>
+            <p class="fine" id="sFine"></p>
+        </section>
+    </div>
 
     <footer class="copy">&copy; sefreon</footer>
 </main>
@@ -775,6 +879,7 @@ function defaults() {
         minutes: 60,
         periodLen: 20,
         match: "", keeper: "", level: "", hard: "", home: "", away: "", homeScore: "", awayScore: "",
+        date: today(), editId: "", savedSig: "",
         armed: false,
         wake: false
     };
@@ -795,9 +900,10 @@ function persist() {
 
 let st = load();
 
-function counts() {
+function counts(events) {
+    events = events || st.events;
     let keep = 0, reb = 0, goals = 0, fri = 0, openNet = 0, gkUtkast = 0, gkAssist = 0, gkMal = 0;
-    for (const e of st.events) {
+    for (const e of events) {
         if (e.t === "o") { openNet++; continue; }
         if (e.t === "a") {
             if (e.kind === "utkast") gkUtkast++;
@@ -889,7 +995,7 @@ function render() {
     $("nAssist").textContent = c.gkTotal;
     st.minutes = played.length * (Number(st.periodLen) || 0);
     $("cPeriods").textContent = st.minutes ? `${st.minutes} minuter spelade` : "";
-    $("cDate").textContent = formatDate(today());
+    $("cDate").textContent = formatDate(st.date || today());
 
     st.minutes = played.length * (Number(st.periodLen) || 0);
     $("cMin").textContent = st.minutes;
@@ -912,6 +1018,8 @@ function render() {
     document.querySelectorAll(".chip").forEach(chip => {
         chip.setAttribute("aria-pressed", st.periods[+chip.dataset.p] ? "true" : "false");
     });
+
+    $("bSaveM").textContent = st.editId ? "Uppdatera match i historiken" : "Spara match i historiken";
 
     renderDetails();
 }
@@ -943,6 +1051,7 @@ function syncInputs() {
     $("hs").value = st.homeScore ?? "";
     $("as").value = st.awayScore ?? "";
     $("plen").value = st.periodLen;
+    $("mdate").value = st.date || today();
 }
 
 function say(text) {
@@ -992,10 +1101,16 @@ $("bUndo").addEventListener("click", () => {
 });
 
 $("bNew").addEventListener("click", () => {
-    if (!confirm("Börja ny match? Räknarna nollställs.")) return;
-    const keepWake = st.wake;
+    const unsaved = st.events.length > 0 && snapSig() !== st.savedSig;
+    const ask = unsaved
+        ? "Matchen är inte sparad i historiken. Börja ny match ändå? Räknarna nollställs."
+        : "Börja ny match? Räknarna nollställs.";
+    if (!confirm(ask)) return;
+    const keepWake = st.wake, keepKeeper = st.keeper, keepLen = st.periodLen;
     st = defaults();
     st.wake = keepWake;
+    st.keeper = keepKeeper;
+    st.periodLen = keepLen;
     syncInputs();
     persist();
     render();
@@ -1004,6 +1119,7 @@ $("bNew").addEventListener("click", () => {
 
 $("level").addEventListener("change", e => { st.level = e.target.value; persist(); render(); });
 $("hard").addEventListener("change", e => { st.hard = e.target.value; persist(); render(); });
+$("mdate").addEventListener("input", e => { st.date = e.target.value || today(); persist(); render(); });
 $("keeper").addEventListener("input", e => { st.keeper = e.target.value; persist(); render(); });
 $("home").addEventListener("input", e => { st.home = e.target.value; persist(); render(); });
 $("away").addEventListener("input", e => { st.away = e.target.value; persist(); render(); });
@@ -1106,6 +1222,397 @@ $("gsSkip").addEventListener("click", () => { addGoal(null, null); closeSheet();
 $("gsCancel").addEventListener("click", closeSheet);
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 
+/* ---------- Historik och säsong (v2) ---------- */
+const HKEY = "malvakt-hist-v2-1";
+
+function loadHist() {
+    try {
+        const raw = localStorage.getItem(HKEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+}
+
+let hist = loadHist();
+
+function persistHist() {
+    try { localStorage.setItem(HKEY, JSON.stringify(hist)); return true; }
+    catch (e) { return false; }
+}
+
+// Det som sparas i historiken för en match
+function snapshot() {
+    return {
+        date: st.date || today(),
+        keeper: (st.keeper || "").trim(),
+        level: st.level || "",
+        hard: st.hard || "",
+        home: (st.home || "").trim(),
+        away: (st.away || "").trim(),
+        homeScore: st.homeScore ?? "",
+        awayScore: st.awayScore ?? "",
+        periods: st.periods.slice(),
+        periodLen: st.periodLen,
+        minutes: st.minutes,
+        events: JSON.parse(JSON.stringify(st.events))
+    };
+}
+
+// Används för att se om den pågående matchen skiljer sig från det som sparats
+function snapSig() { return JSON.stringify(snapshot()); }
+
+function matchLabel(m) {
+    const h = (m.home || "").trim(), a = (m.away || "").trim();
+    if (h || a) return (h || "Hemmalag") + " – " + (a || "Bortalag");
+    return "Match";
+}
+
+// Säsongen börjar 1 augusti
+function seasonOf(iso) {
+    const m = /^(\d{4})-(\d{2})/.exec(iso || "");
+    if (!m) return "";
+    const y = +m[1], mo = +m[2];
+    const s = mo >= 8 ? y : y - 1;
+    return s + "/" + String((s + 1) % 100).padStart(2, "0");
+}
+
+function shortDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return "";
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+}
+
+// Namnförslag på målvakt i matchfältet, så att samma namn skrivs likadant varje gång
+function fillNames() {
+    const dl = $("keeperNames");
+    dl.textContent = "";
+    [...new Set(hist.map(m => m.keeper).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "sv"))
+        .forEach(n => {
+            const o = document.createElement("option");
+            o.value = n;
+            dl.appendChild(o);
+        });
+}
+
+function saveMatch() {
+    if (!st.events.length) { say("Registrera något först."); return; }
+    const snap = snapshot();
+    const now = new Date().toISOString();
+    const i = st.editId ? hist.findIndex(m => m.id === st.editId) : -1;
+    if (i >= 0) {
+        hist[i] = Object.assign({ id: st.editId, savedAt: now }, snap);
+    } else {
+        st.editId = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        hist.push(Object.assign({ id: st.editId, savedAt: now }, snap));
+    }
+    if (!persistHist()) {
+        say("Det gick inte att spara i historiken. Lagringen kan vara full eller blockerad.");
+        return;
+    }
+    st.savedSig = snapSig();
+    persist();
+    render();
+    fillNames();
+    say(i >= 0 ? "Matchen uppdaterades i historiken." : "Matchen sparades i historiken.");
+}
+
+function openMatch(id) {
+    const m = hist.find(x => x.id === id);
+    if (!m) return;
+    const unsaved = st.events.length > 0 && snapSig() !== st.savedSig && st.editId !== id;
+    if (unsaved && !confirm("Matchen du jobbar med är inte sparad. Ersätta den med den valda matchen?")) return;
+
+    const keepWake = st.wake;
+    st = defaults();
+    st.wake = keepWake;
+    st.editId = m.id;
+    st.date = m.date || today();
+    st.keeper = m.keeper || "";
+    st.level = m.level || "";
+    st.hard = m.hard || "";
+    st.home = m.home || "";
+    st.away = m.away || "";
+    st.homeScore = m.homeScore ?? "";
+    st.awayScore = m.awayScore ?? "";
+    st.periods = Array.isArray(m.periods) ? m.periods.slice() : [true, true, true];
+    st.periodLen = m.periodLen;
+    st.events = JSON.parse(JSON.stringify(m.events || []));
+    syncInputs();
+    render();
+    st.savedSig = snapSig();
+    persist();
+    say("");
+    showView("match");
+}
+
+function deleteMatch(id) {
+    const m = hist.find(x => x.id === id);
+    if (!m) return;
+    if (!confirm("Ta bort " + matchLabel(m) + (m.date ? " (" + formatDate(m.date) + ")" : "") + " ur historiken?")) return;
+    hist = hist.filter(x => x.id !== id);
+    persistHist();
+    if (st.editId === id) {
+        st.editId = "";
+        st.savedSig = "";
+        persist();
+        render();
+    }
+    fillNames();
+    renderHist();
+}
+
+function button(text, cls, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    b.addEventListener("click", onClick);
+    return b;
+}
+
+function renderHist() {
+    const list = $("hList");
+    list.textContent = "";
+    const items = hist.slice().sort((a, b) =>
+        (b.date || "").localeCompare(a.date || "") || (b.savedAt || "").localeCompare(a.savedAt || ""));
+    $("hCount").textContent = items.length ? "(" + items.length + ")" : "";
+    $("hEmpty").hidden = items.length > 0;
+
+    items.forEach(m => {
+        const c = counts(m.events || []);
+        const li = document.createElement("li");
+        li.className = "hitem";
+
+        const main = document.createElement("button");
+        main.type = "button";
+        main.className = "hmain";
+        main.setAttribute("aria-expanded", "false");
+
+        const left = document.createElement("span");
+        const title = document.createElement("span");
+        title.className = "h-title";
+        title.textContent = matchLabel(m);
+        const sub = document.createElement("span");
+        sub.className = "h-sub";
+        sub.textContent = [formatDate(m.date), m.keeper, m.level ? "Nivå " + m.level : ""].filter(Boolean).join(" · ");
+        left.append(title, sub);
+
+        const right = document.createElement("span");
+        right.className = "h-pct";
+        right.append(pct(c.saves, c.shots));
+        const small = document.createElement("small");
+        small.textContent = c.shots ? c.saves + " av " + c.shots + " skott" : "inga skott";
+        right.appendChild(small);
+
+        main.append(left, right);
+
+        const act = document.createElement("div");
+        act.className = "hact";
+        act.hidden = true;
+        act.append(
+            button("Öppna / ändra", "sec", () => openMatch(m.id)),
+            button("Ta bort", "sec", () => deleteMatch(m.id))
+        );
+
+        main.addEventListener("click", () => {
+            act.hidden = !act.hidden;
+            main.setAttribute("aria-expanded", act.hidden ? "false" : "true");
+        });
+
+        li.append(main, act);
+        list.appendChild(li);
+    });
+}
+
+/* ---------- Säsong ---------- */
+let filtersInit = false;
+
+function fillFilters() {
+    const keepers = [...new Set(hist.map(m => m.keeper || ""))].sort((a, b) => a.localeCompare(b, "sv"));
+    const seasons = [...new Set(hist.map(m => seasonOf(m.date)).filter(Boolean))].sort().reverse();
+    const kSel = $("fKeeper"), sSel = $("fSeason");
+    const kPrev = kSel.value, sPrev = sSel.value;
+    kSel.textContent = "";
+    sSel.textContent = "";
+    const add = (sel, v, t) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = t;
+        sel.appendChild(o);
+    };
+    add(kSel, "*", "Alla målvakter");
+    keepers.forEach(k => add(kSel, "k:" + k, k || "(utan namn)"));
+    add(sSel, "*", "Alla säsonger");
+    seasons.forEach(s => add(sSel, s, "Säsong " + s));
+
+    // Första gången: senaste säsongen, och målvakten om det bara finns en
+    const kWant = filtersInit ? kPrev : (keepers.length === 1 ? "k:" + keepers[0] : "*");
+    const sWant = filtersInit ? sPrev : (seasons[0] || "*");
+    const has = (sel, v) => [...sel.options].some(o => o.value === v);
+    kSel.value = has(kSel, kWant) ? kWant : "*";
+    sSel.value = has(sSel, sWant) ? sWant : "*";
+    if (hist.length) filtersInit = true;
+}
+
+function tileEl(label, value, cls, sub) {
+    const d = document.createElement("div");
+    d.className = "tile" + (cls ? " " + cls : "");
+    const l = document.createElement("div");
+    l.className = "t-label";
+    l.textContent = label;
+    const v = document.createElement("div");
+    v.className = "t-value";
+    v.append(String(value));
+    if (sub) {
+        const s = document.createElement("small");
+        s.textContent = sub;
+        v.appendChild(s);
+    }
+    d.append(l, v);
+    return d;
+}
+
+function fillTiles(box, labels, nums, cls) {
+    box.textContent = "";
+    Object.keys(labels).forEach(k => box.appendChild(tileEl(labels[k], nums[k], cls)));
+}
+
+function drawChart(points, avg) {
+    const svg = $("sChart");
+    const NS = "http://www.w3.org/2000/svg";
+    svg.textContent = "";
+    const el = (name, attrs, text) => {
+        const n = document.createElementNS(NS, name);
+        for (const k in attrs) n.setAttribute(k, attrs[k]);
+        if (text !== undefined) n.textContent = text;
+        svg.appendChild(n);
+        return n;
+    };
+    const W = 360, H = 170, L = 38, R = 12, T = 18, B = 28;
+    const vals = points.map(p => p.v);
+    const lo = Math.max(0, Math.floor((Math.min(...vals, avg) - 5) / 10) * 10);
+    const hi = 100;
+    const x = i => points.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (points.length - 1);
+    const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+
+    [lo, Math.round((lo + hi) / 2), hi].forEach(t => {
+        el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: "#e1e4e9", "stroke-width": 1 });
+        el("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end", "font-size": 11, fill: "#5d6572" }, t + "%");
+    });
+
+    el("line", { x1: L, x2: W - R, y1: y(avg), y2: y(avg), stroke: "#5d6572", "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+
+    if (points.length > 1) {
+        el("polyline", {
+            points: points.map((p, i) => x(i) + "," + y(p.v)).join(" "),
+            fill: "none", stroke: "#2fa863", "stroke-width": 2.5, "stroke-linejoin": "round"
+        });
+    }
+    points.forEach((p, i) => {
+        el("circle", { cx: x(i), cy: y(p.v), r: 4, fill: "#2fa863" });
+        if (points.length <= 8 || i === points.length - 1) {
+            el("text", { x: x(i), y: y(p.v) - 9, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#14171c" }, Math.round(p.v) + "%");
+        }
+    });
+
+    el("text", { x: x(0), y: H - 8, "text-anchor": points.length === 1 ? "middle" : "start", "font-size": 11, fill: "#5d6572" }, shortDate(points[0].date));
+    if (points.length > 1) {
+        el("text", { x: x(points.length - 1), y: H - 8, "text-anchor": "end", "font-size": 11, fill: "#5d6572" }, shortDate(points[points.length - 1].date));
+    }
+    svg.setAttribute("aria-label",
+        "Räddningsprocent per match, " + points.length + " matcher, från " + Math.round(points[0].v) +
+        " procent till " + Math.round(points[points.length - 1].v) + " procent");
+}
+
+function renderSeason() {
+    fillFilters();
+    const kv = $("fKeeper").value, sv = $("fSeason").value;
+    const ms = hist
+        .filter(m => (kv === "*" || "k:" + (m.keeper || "") === kv) && (sv === "*" || seasonOf(m.date) === sv))
+        .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.savedAt || "").localeCompare(b.savedAt || ""));
+
+    $("sEmpty").hidden = ms.length > 0;
+    $("sBody").hidden = ms.length === 0;
+    if (!ms.length) {
+        $("sEmpty").textContent = hist.length
+            ? "Inga matcher för det valda urvalet."
+            : "Inga sparade matcher än. Spara en match, så visas säsongen här.";
+        return;
+    }
+
+    const all = ms.flatMap(m => m.events || []);
+    const c = counts(all);
+    const minutes = ms.reduce((s, m) => s + (Number(m.minutes) || 0), 0);
+    const per60 = minutes > 0 ? (c.goals * 60 / minutes).toFixed(1).replace(".", ",") : "–";
+
+    $("sTitle").textContent = kv === "*" ? "Alla målvakter" : (kv.slice(2) || "Utan namn");
+    $("sSub").textContent = [
+        sv === "*" ? "Alla säsonger" : "Säsong " + sv,
+        ms.length + (ms.length === 1 ? " match" : " matcher"),
+        minutes ? minutes + " minuter" : ""
+    ].filter(Boolean).join(" · ");
+
+    const grid = $("sGrid");
+    grid.textContent = "";
+    grid.append(
+        tileEl("Matcher", ms.length),
+        tileEl("Skott", c.shots),
+        tileEl("Räddningar", pct(c.saves, c.shots), "good", c.shots ? "(" + c.saves + ")" : ""),
+        tileEl("Insläppta mål", c.goals, "two"),
+        tileEl("Returkontroll", pct(c.keep, c.saves), "good two"),
+        tileEl("Insläppta per 60 min", per60, "two"),
+        tileEl("Räddning friläge", c.fri, "two"),
+        tileEl("Mål i öppen bur", c.openNet, "two"),
+        tileEl("Målvaktens mål/assist", c.gkTotal, "two")
+    );
+
+    const wc = {}, hc = {};
+    Object.keys(WHERE).forEach(k => { wc[k] = 0; });
+    Object.keys(HOW).forEach(k => { hc[k] = 0; });
+    let noDetail = 0;
+    all.filter(e => e.t === "g").forEach(g => {
+        if (wc[g.where] !== undefined) wc[g.where]++; else noDetail++;
+        hows(g).forEach(k => { if (hc[k] !== undefined) hc[k]++; });
+    });
+    fillTiles($("sWhere"), WHERE, wc, "");
+    fillTiles($("sHow"), HOW, hc, "two");
+    $("sFine").textContent = (noDetail ? noDetail + " mål saknar detaljer. " : "") +
+        "Ett mål kan ha flera situationer och räknas då i flera rutor.";
+
+    const pts = ms
+        .map(m => { const k = counts(m.events || []); return { v: k.shots ? (k.saves / k.shots) * 100 : null, date: m.date }; })
+        .filter(p => p.v !== null);
+    const avg = c.shots ? (c.saves / c.shots) * 100 : 0;
+    if (pts.length < 2) {
+        $("sChartNote").textContent = "Formkurvan visas när minst två matcher med skott är sparade.";
+        $("sChartNote").hidden = false;
+        $("sChart").setAttribute("hidden", "");
+    } else {
+        $("sChartNote").textContent = "Streckad linje = snittet för urvalet (" + Math.round(avg) + "%).";
+        $("sChartNote").hidden = false;
+        $("sChart").removeAttribute("hidden");
+        drawChart(pts, avg);
+    }
+}
+
+/* ---------- Flikar ---------- */
+function showView(v) {
+    ["match", "hist", "season"].forEach(n => {
+        $("view" + n.charAt(0).toUpperCase() + n.slice(1)).hidden = n !== v;
+    });
+    document.querySelectorAll(".tab").forEach(b =>
+        b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"));
+    if (v === "hist") renderHist();
+    if (v === "season") renderSeason();
+    window.scrollTo(0, 0);
+}
+
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showView(b.dataset.v)));
+$("bSaveM").addEventListener("click", saveMatch);
+$("fKeeper").addEventListener("change", renderSeason);
+$("fSeason").addEventListener("change", renderSeason);
+
 /* ---------- Bild ---------- */
 function fileName(withDetails) {
     const match = matchTitle();
@@ -1115,7 +1622,7 @@ function fileName(withDetails) {
         String(now.getMinutes()).padStart(2, "0");
     const safe = s => s.replace(/[^a-z0-9åäö_-]/gi, "_");
     const kp = (st.keeper || "").trim();
-    return `${safe(match)}${kp ? "_" + safe(kp) : ""}_${today()}_${time}${withDetails ? "_detaljer" : ""}.png`;
+    return `${safe(match)}${kp ? "_" + safe(kp) : ""}_${st.date || today()}_${time}${withDetails ? "_detaljer" : ""}.png`;
 }
 
 async function renderImage(withDetails) {
@@ -1293,6 +1800,7 @@ if (!("wakeLock" in navigator)) {
 syncInputs();
 render();
 paintWake(false);
+fillNames();
 
 // Gör appen installerbar och användbar offline (fungerar bara via en webbadress)
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
