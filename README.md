@@ -2,9 +2,12 @@
 Registrera målvaktsstatistik i innebandy, spara matcher i historiken och följ säsongen.
 
 Nytt i v2 jämfört med v1:
-- **Spara match i historiken** (sparas i telefonens webbläsare)
-- **Historik:** öppna, ändra eller ta bort sparade matcher
-- **Säsong:** summering per målvakt och säsong (säsongen börjar 1 augusti) med formkurva
-- **Datumfält** så att matcher kan läggas in i efterhand
-- Namnförslag på målvakt, och namn/periodlängd finns kvar vid Ny match
+- **Historik:** spara matcher i telefonen, öppna, ändra eller ta bort dem
+- **Säsong:** summering per målvakt, säsong (börjar 1 augusti) och **nivå**, med formkurva och jämförelse mellan alla nivåer
+- **Minuter per period:** t.ex. 8 minuter i P2 om målvakten byttes ut
+- **Period just nu:** varje registrering märks med P1–P3, med statistik per period
+- **Spelläge:** lika, övertal eller undertal, med egen statistik
+- **Zoner:** valfritt val av var räddningen gjordes, med räddningsprocent per zon
+- **Utkast och passningar:** lyckat eller misslyckat
+- **Anteckning** per match, **datumfält** och namnförslag på målvakt
 - Egen lagringsnyckel, så v1 och v2 påverkar inte varandra

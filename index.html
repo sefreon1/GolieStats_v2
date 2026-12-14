@@ -509,6 +509,40 @@
     .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .chart { width: 100%; height: auto; display: block; margin-top: 8px; }
 
+    /* ---------- Perioder, spelläge, anteckning (v2) ---------- */
+    .lbl { margin: 2px 2px -4px; font-size: 13px; color: #9aa3b0; }
+    textarea {
+        font: inherit;
+        font-size: 16px;
+        color: #e9ecf0;
+        background: #1b1f26;
+        border: 1px solid #333a45;
+        border-radius: 10px;
+        padding: 12px;
+        width: 100%;
+        min-height: 72px;
+        resize: vertical;
+        color-scheme: dark;
+    }
+    textarea::placeholder { color: #7d8795; }
+    .minutes.pm input { padding-right: 60px; }
+    .sec[aria-pressed="true"] {
+        background: #d4ebd9;
+        border-color: #d4ebd9;
+        color: #14171c;
+    }
+    .live { display: grid; gap: 8px; }
+    .dist-btn {
+        grid-column: 1 / -1;
+        min-height: 72px;
+        background: #1b1f26;
+        color: #e9ecf0;
+        box-shadow: inset 0 0 0 2px #2fa8a0;
+    }
+    .dist-btn .pad-title { font-size: 16px; }
+    .h-note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #c9ced6; white-space: pre-wrap; }
+    .filters select:nth-child(3) { grid-column: 1 / -1; }
+
     button:focus-visible, input:focus-visible, a:focus-visible {
         outline: 3px solid #8ab4ff;
         outline-offset: 2px;
@@ -581,23 +615,27 @@
                 <div><dt>Historik</dt><dd>Lista med sparade matcher, nyast först. Tryck på en match för att öppna och ändra den, eller ta bort den.</dd></div>
                 <div><dt>Säsong</dt><dd>Summerar sparade matcher per målvakt och säsong: räddningsprocent, returkontroll, insläppta mål per 60 minuter, var målen kommer in och en formkurva. Procenten räknas på alla skott tillsammans, inte som snitt av matchernas procent.</dd></div>
                 <div><dt>Solknappen (håll skärmen tänd)</dt><dd>Tryck på solknappen bredvid i-knappen så stannar skärmen tänd medan appen är öppen. Knappen blir gul när den är på. Tryck igen för att stänga av. Det kräver att appen körs från webbadressen och ger snabbare batteriförbrukning. Byter du app eller låser telefonen släpps spärren, och appen tar den automatiskt igen när du kommer tillbaka.</dd></div>
-                <div><dt>P1 P2 P3 och periodlängd</dt><dd>Välj vilka perioder målvakten spelade och skriv periodlängden i rutan bredvid (15–20 minuter). Speltiden på kortet blir antal valda perioder gånger periodlängden, till exempel P1 och P2 med 15 minuter ger 30 minuter.</dd></div>
+                <div><dt>Spelade minuter per period</dt><dd>Skriv hur många minuter målvakten spelade i varje period. Blev målvakten utbytt efter 8 minuter i P2 skriver du 8, och 0 om perioden inte spelades. Speltiden på kortet är summan.</dd></div>
+                <div><dt>Period just nu</dt><dd>Tryck P1, P2 eller P3 över knapparna. Varje räddning, mål och utspel märks då med perioden, så att du ser hur målvakten presterar i början och slutet av matchen. Byt period när den nya börjar.</dd></div>
+                <div><dt>Spelläge just nu</dt><dd>Välj Övertal eller Undertal (för det egna laget) medan det pågår, och Lika när det är jämnt. Skotten märks och visas separat.</dd></div>
+                <div><dt>Ange var räddningen gjordes</dt><dd>Slå på knappen så frågar appen efter varje räddning var den gjordes. Du kan hoppa över. Då får du räddningsprocent per zon.</dd></div>
+                <div><dt>Utkast / passning</dt><dd>Registrera målvaktens utspel som lyckat eller misslyckat. Det ingår inte i räddningsstatistiken.</dd></div>
+                <div><dt>Anteckning</dt><dd>Fri text om matchen. Den sparas i historiken men visas inte på bilden.</dd></div>
                 <div><dt>Returkontroll</dt><dd>Andelen räddningar där målvakten höll kvar bollen.</dd></div>
                 <div><dt>Spara bild</dt><dd>Sparar statistikkortet som en bild, utan målinformationen.</dd></div>
                 <div><dt>Insläppta mål (längst ner)</dt><dd>Visar hur många mål som gick in på varje plats och i varje situation, samt en lista där varje mål är en rad med plats och alla valda situationer. Ett mål med flera situationer räknas i flera rutor. Den delen ingår inte i Spara bild.</dd></div>
-                <div><dt>Spara med detaljer</dt><dd>Sparar statistikkortet och målinformationen tillsammans i en bild.</dd></div>
+                <div><dt>Spara med detaljer</dt><dd>Sparar statistikkortet, statistiken per period och spelläge och målinformationen tillsammans i en bild.</dd></div>
             </dl>
         </div>
 
-        <div class="periods">
-            <button type="button" class="chip" data-p="0" aria-pressed="true">P1</button>
-            <button type="button" class="chip" data-p="1" aria-pressed="true">P2</button>
-            <button type="button" class="chip" data-p="2" aria-pressed="true">P3</button>
-            <label class="minutes">
-                <input type="number" id="plen" inputmode="numeric" min="1" max="99" aria-label="Periodlängd i minuter">
-                <span>min/per</span>
-            </label>
+        <p class="lbl">Spelade minuter per period (0 om målvakten inte spelade perioden)</p>
+        <div class="trio">
+            <label class="minutes pm"><input type="number" id="pm0" inputmode="numeric" min="0" max="60" aria-label="Spelade minuter period 1"><span>P1 min</span></label>
+            <label class="minutes pm"><input type="number" id="pm1" inputmode="numeric" min="0" max="60" aria-label="Spelade minuter period 2"><span>P2 min</span></label>
+            <label class="minutes pm"><input type="number" id="pm2" inputmode="numeric" min="0" max="60" aria-label="Spelade minuter period 3"><span>P3 min</span></label>
         </div>
+        <button type="button" class="sec" id="bZones" aria-pressed="false">Ange var räddningen gjordes: av</button>
+        <textarea id="note" rows="2" placeholder="Anteckning om matchen (visas inte på bilden)" aria-label="Anteckning om matchen"></textarea>
     </section>
 
     <!-- Statistikkort -->
@@ -641,6 +679,23 @@
         </div>
         <p class="fine" id="cOpen" hidden></p>
         <p class="fine" id="cGk" hidden></p>
+        <p class="fine" id="cDist" hidden></p>
+    </section>
+
+    <!-- Period och spelläge just nu -->
+    <section class="live" aria-label="Period och spelläge just nu">
+        <p class="lbl">Period just nu (märker varje registrering)</p>
+        <div class="trio">
+            <button type="button" class="chip" data-p="0" aria-pressed="true">P1</button>
+            <button type="button" class="chip" data-p="1" aria-pressed="false">P2</button>
+            <button type="button" class="chip" data-p="2" aria-pressed="false">P3</button>
+        </div>
+        <p class="lbl">Spelläge just nu</p>
+        <div class="trio">
+            <button type="button" class="chip" data-pp="" aria-pressed="true">Lika</button>
+            <button type="button" class="chip" data-pp="o" aria-pressed="false">Övertal</button>
+            <button type="button" class="chip" data-pp="u" aria-pressed="false">Undertal</button>
+        </div>
     </section>
 
     <!-- Registrera -->
@@ -669,6 +724,10 @@
             <span class="pad-top"><span class="pad-title">Assist / mål av målvakt</span><span class="pad-count" id="nAssist">0</span></span>
             <span class="pad-sub">tryck för att välja</span>
         </button>
+        <button type="button" class="pad-btn dist-btn" id="bDist">
+            <span class="pad-top"><span class="pad-title">Utkast / passning</span><span class="pad-count" id="nDist">0</span></span>
+            <span class="pad-sub">tryck för att välja</span>
+        </button>
     </section>
 
     <div class="tools">
@@ -681,6 +740,18 @@
     <button type="button" class="sec" id="bShare" hidden>Dela bild</button>
 
     <p class="msg" role="status"></p>
+
+    <!-- Period, spelläge och zoner (ingår i Spara med detaljer) -->
+    <section class="card details" id="periodArea" aria-label="Period, spelläge och zoner" hidden>
+        <div class="who">Period och spelläge</div>
+        <p class="sec-label">Period</p>
+        <div class="grid tight" id="pGrid"></div>
+        <p class="sec-label">Spelläge</p>
+        <div class="grid tight" id="mGrid"></div>
+        <p class="sec-label" id="zLabel" hidden>Zoner (räddningar och mål)</p>
+        <div class="grid tight" id="zGrid" hidden></div>
+        <p class="fine">Siffran är räddningsprocent och inom parentes räddningar/skott.</p>
+    </section>
 
     <!-- Målinformation (ingår inte i Spara bild) -->
     <section class="card details" id="detailArea" aria-label="Insläppta mål">
@@ -737,12 +808,15 @@
         <div class="filters">
             <select id="fKeeper" aria-label="Målvakt"></select>
             <select id="fSeason" aria-label="Säsong"></select>
+            <select id="fLevel" aria-label="Nivå"></select>
         </div>
         <p class="empty-d" id="sEmpty"></p>
         <section class="card" id="sBody" hidden aria-label="Säsongsöversikt">
             <div class="who" id="sTitle"></div>
             <div class="periods-text" id="sSub"></div>
             <div class="grid" id="sGrid"></div>
+            <p class="sec-label">Per nivå – alla nivåer i urvalet</p>
+            <div class="grid tight" id="sLevels"></div>
             <p class="sec-label">Form – räddningsprocent per match</p>
             <p class="fine" id="sChartNote" hidden></p>
             <svg class="chart" id="sChart" viewBox="0 0 360 170" role="img" aria-label="Räddningsprocent per match" hidden></svg>
@@ -750,6 +824,14 @@
             <div class="grid tight" id="sWhere"></div>
             <p class="sec-label">Situation</p>
             <div class="grid tight" id="sHow"></div>
+            <p class="sec-label">Utspel</p>
+            <div class="grid cols2" id="sDist"></div>
+            <p class="sec-label">Period</p>
+            <div class="grid tight" id="sP"></div>
+            <p class="sec-label">Spelläge</p>
+            <div class="grid tight" id="sM"></div>
+            <p class="sec-label" id="sZL" hidden>Zoner (räddningar och mål)</p>
+            <div class="grid tight" id="sZ" hidden></div>
             <p class="fine" id="sFine"></p>
         </section>
     </div>
@@ -809,6 +891,42 @@
         </div>
         <div class="sheet-foot">
             <button type="button" class="sec" id="asCancel">Avbryt</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Utkast / passning -->
+<dialog id="distSheet" aria-labelledby="dsTitle">
+    <div class="sheet">
+        <h2 id="dsTitle">Utkast / passning</h2>
+        <p class="hint">Vad gjorde målvakten?</p>
+        <div class="as-grid" role="group" aria-label="Välj utspel">
+            <button type="button" class="opt" data-d="utkast-ok">Utkast – lyckat</button>
+            <button type="button" class="opt" data-d="utkast-miss">Utkast – misslyckat</button>
+            <button type="button" class="opt" data-d="pass-ok">Passning – lyckad</button>
+            <button type="button" class="opt" data-d="pass-miss">Passning – misslyckad</button>
+        </div>
+        <div class="sheet-foot">
+            <button type="button" class="sec" id="dsCancel">Avbryt</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Var gjordes räddningen -->
+<dialog id="zoneSheet" aria-labelledby="zsTitle">
+    <div class="sheet">
+        <h2 id="zsTitle">Var gjordes räddningen?</h2>
+        <p class="hint">Vänster och höger sett från målvakten</p>
+        <div class="goal-grid" role="group" aria-label="Var gjordes räddningen">
+            <button type="button" class="opt" data-zone="hv">Högt vänster</button>
+            <button type="button" class="opt" data-zone="oh">Över huvud</button>
+            <button type="button" class="opt" data-zone="hh">Högt höger</button>
+            <button type="button" class="opt" data-zone="lv">Lågt vänster</button>
+            <button type="button" class="opt" data-zone="mb">Mellan benen</button>
+            <button type="button" class="opt" data-zone="lh">Lågt höger</button>
+        </div>
+        <div class="sheet-foot">
+            <button type="button" class="sec" id="zsSkip">Hoppa över</button>
         </div>
     </div>
 </dialog>
@@ -875,9 +993,9 @@ function formatDate(iso) {
 function defaults() {
     return {
         events: [],            // {t: 'k' | 'r' | 'g', fri: bool, where?: string, how?: string}
-        periods: [true, true, true],
+        pmin: [20, 20, 20],
+        act: 0, pp: "", zones: false, note: "",
         minutes: 60,
-        periodLen: 20,
         match: "", keeper: "", level: "", hard: "", home: "", away: "", homeScore: "", awayScore: "",
         date: today(), editId: "", savedSig: "",
         armed: false,
@@ -889,7 +1007,11 @@ function load() {
     const base = defaults();
     try {
         const raw = localStorage.getItem(KEY);
-        if (raw) return Object.assign(base, JSON.parse(raw));
+        if (raw) {
+            const saved = JSON.parse(raw);
+            saved.pmin = pminOf(saved);
+            return Object.assign(base, saved);
+        }
     } catch (e) { /* lagring är valfri */ }
     return base;
 }
@@ -903,8 +1025,14 @@ let st = load();
 function counts(events) {
     events = events || st.events;
     let keep = 0, reb = 0, goals = 0, fri = 0, openNet = 0, gkUtkast = 0, gkAssist = 0, gkMal = 0;
+    let ukN = 0, ukOk = 0, paN = 0, paOk = 0;
     for (const e of events) {
         if (e.t === "o") { openNet++; continue; }
+        if (e.t === "d") {
+            if (e.kind === "utkast") { ukN++; if (e.ok) ukOk++; }
+            else if (e.kind === "pass") { paN++; if (e.ok) paOk++; }
+            continue;
+        }
         if (e.t === "a") {
             if (e.kind === "utkast") gkUtkast++;
             else if (e.kind === "assist") gkAssist++;
@@ -916,7 +1044,7 @@ function counts(events) {
         else goals++;
         if (e.fri) fri++;
     }
-    return { keep, reb, goals, fri, openNet, gkUtkast, gkAssist, gkMal, gkTotal: gkUtkast + gkAssist + gkMal, saves: keep + reb, shots: keep + reb + goals };
+    return { keep, reb, goals, fri, openNet, gkUtkast, gkAssist, gkMal, gkTotal: gkUtkast + gkAssist + gkMal, ukN, ukOk, paN, paOk, distTotal: ukN + paN, saves: keep + reb, shots: keep + reb + goals };
 }
 
 function pct(n, d) {
@@ -952,23 +1080,26 @@ function renderDetails() {
         const list2 = hows(g).map(k => HOW[k]).filter(Boolean);
         where.textContent = WHERE[g.where] || (list2.length ? "" : "Utan detaljer");
         box.appendChild(where);
-        if (list2.length) {
+        const extra = [];
+        if (g.p !== undefined && g.p !== null) extra.push("P" + (g.p + 1));
+        if (g.pp === "u") extra.push("Undertal");
+        if (g.pp === "o") extra.push("Övertal");
+        if (list2.length || extra.length) {
             const how = document.createElement("span");
             how.className = "g-how";
-            how.textContent = list2.join(" · ");
+            how.textContent = list2.concat(extra).join(" · ");
             box.appendChild(how);
         }
         li.append(n, box);
         list.appendChild(li);
     });
 
-    $("bSaveD").disabled = goals.length === 0;
-    $("bShareD").disabled = goals.length === 0;
+    $("bSaveD").disabled = st.events.length === 0;
+    $("bShareD").disabled = st.events.length === 0;
 }
 
 function render() {
     const c = counts();
-    const played = LABELS.filter((_, i) => st.periods[i]);
 
     $("cMatch").textContent = matchTitle();
     const kp = (st.keeper || "").trim();
@@ -993,11 +1124,17 @@ function render() {
     $("cGk").textContent = gk.length ? "Målvakten: " + gk.join(" · ") + " (ingår inte i räddningsstatistiken)" : "";
     $("cGk").hidden = !gk.length;
     $("nAssist").textContent = c.gkTotal;
-    st.minutes = played.length * (Number(st.periodLen) || 0);
-    $("cPeriods").textContent = st.minutes ? `${st.minutes} minuter spelade` : "";
+    const dl = [];
+    if (c.ukN) dl.push(`utkast ${c.ukOk} av ${c.ukN} lyckade`);
+    if (c.paN) dl.push(`passningar ${c.paOk} av ${c.paN} lyckade`);
+    $("cDist").textContent = dl.length ? "Utspel: " + dl.join(" · ") + " (ingår inte i räddningsstatistiken)" : "";
+    $("cDist").hidden = !dl.length;
+    $("nDist").textContent = c.distTotal;
+    st.minutes = sumMin(st.pmin);
+    $("cPeriods").textContent = periodsText(st.pmin);
     $("cDate").textContent = formatDate(st.date || today());
 
-    st.minutes = played.length * (Number(st.periodLen) || 0);
+    st.minutes = sumMin(st.pmin);
     $("cMin").textContent = st.minutes;
     $("cShots").textContent = c.shots;
     $("cSavePct").textContent = pct(c.saves, c.shots);
@@ -1015,13 +1152,19 @@ function render() {
     $("friSub").textContent = st.armed ? "nu: håller kvar / ger retur" : "tryck först";
     $("bUndo").disabled = st.events.length === 0;
 
-    document.querySelectorAll(".chip").forEach(chip => {
-        chip.setAttribute("aria-pressed", st.periods[+chip.dataset.p] ? "true" : "false");
+    document.querySelectorAll(".chip[data-p]").forEach(chip => {
+        chip.setAttribute("aria-pressed", +chip.dataset.p === st.act ? "true" : "false");
     });
+    document.querySelectorAll(".chip[data-pp]").forEach(chip => {
+        chip.setAttribute("aria-pressed", chip.dataset.pp === (st.pp || "") ? "true" : "false");
+    });
+    $("bZones").setAttribute("aria-pressed", st.zones ? "true" : "false");
+    $("bZones").textContent = st.zones ? "Ange var räddningen gjordes: på" : "Ange var räddningen gjordes: av";
 
     $("bSaveM").textContent = st.editId ? "Uppdatera match i historiken" : "Spara match i historiken";
 
     renderDetails();
+    renderPeriodCard();
 }
 
 const LEVELS = ["C", "B", "A", "DJ", "Jas", "Herr B", "Herr", "Dam B", "Dam"];
@@ -1050,7 +1193,8 @@ function syncInputs() {
     $("away").value = st.away || "";
     $("hs").value = st.homeScore ?? "";
     $("as").value = st.awayScore ?? "";
-    $("plen").value = st.periodLen;
+    [0, 1, 2].forEach(i => { $("pm" + i).value = st.pmin[i]; });
+    $("note").value = st.note || "";
     $("mdate").value = st.date || today();
 }
 
@@ -1063,19 +1207,20 @@ function buzz() {
 }
 
 function addSave(type) {
-    st.events.push({ t: type, fri: st.armed });
+    st.events.push(tag({ t: type, fri: st.armed }));
     st.armed = false;
     buzz();
     say("");
     persist();
     render();
+    if (st.zones) openZone(st.events[st.events.length - 1]);
 }
 
 function addGoal(where, how) {
     const g = { t: "g", fri: false };
     if (where) g.where = where;
     if (how && how.length) g.how = how;
-    st.events.push(g);
+    st.events.push(tag(g));
     buzz();
     say("");
     persist();
@@ -1106,11 +1251,13 @@ $("bNew").addEventListener("click", () => {
         ? "Matchen är inte sparad i historiken. Börja ny match ändå? Räknarna nollställs."
         : "Börja ny match? Räknarna nollställs.";
     if (!confirm(ask)) return;
-    const keepWake = st.wake, keepKeeper = st.keeper, keepLen = st.periodLen;
+    const keepWake = st.wake, keepKeeper = st.keeper, keepZones = st.zones;
+    const full = Math.max(...st.pmin, 0) || 20;
     st = defaults();
     st.wake = keepWake;
     st.keeper = keepKeeper;
-    st.periodLen = keepLen;
+    st.zones = keepZones;
+    st.pmin = [full, full, full];
     syncInputs();
     persist();
     render();
@@ -1136,7 +1283,7 @@ $("bAssist").addEventListener("click", () => {
     else asSheet.setAttribute("open", "");
 });
 asSheet.querySelectorAll("[data-as]").forEach(b => b.addEventListener("click", () => {
-    st.events.push({ t: "a", kind: b.dataset.as, fri: false });
+    st.events.push(tag({ t: "a", kind: b.dataset.as, fri: false }));
     buzz();
     say("");
     persist();
@@ -1147,7 +1294,7 @@ $("asCancel").addEventListener("click", closeAs);
 asSheet.addEventListener("click", e => { if (e.target === asSheet) closeAs(); });
 
 $("bOpen").addEventListener("click", () => {
-    st.events.push({ t: "o", fri: false });
+    st.events.push(tag({ t: "o", fri: false }));
     buzz();
     say("");
     persist();
@@ -1160,21 +1307,6 @@ $("bInfo").addEventListener("click", () => {
     $("bInfo").setAttribute("aria-expanded", open ? "true" : "false");
 });
 
-document.querySelectorAll(".chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-        const i = +chip.dataset.p;
-        st.periods[i] = !st.periods[i];
-        persist();
-        render();
-    });
-});
-
-$("plen").addEventListener("input", e => {
-    const n = parseInt(e.target.value, 10);
-    st.periodLen = Number.isFinite(n) ? Math.min(Math.max(n, 0), 99) : 0;
-    persist();
-    render();
-});
 
 /* ---------- Målruta ---------- */
 const sheet = $("goalSheet");
@@ -1222,6 +1354,136 @@ $("gsSkip").addEventListener("click", () => { addGoal(null, null); closeSheet();
 $("gsCancel").addEventListener("click", closeSheet);
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 
+/* ---------- Taggar, perioder och extra statistik (v2) ---------- */
+
+// Varje registrerad händelse märks med aktiv period och spelläge
+function tag(e) {
+    e.p = st.act;
+    if (st.pp) e.pp = st.pp;
+    return e;
+}
+
+function sumMin(arr) { return (arr || []).reduce((s, n) => s + (Number(n) || 0), 0); }
+
+// Minuter per period. Äldre matcher hade perioder + periodlängd, så de räknas om.
+function pminOf(o) {
+    if (o && Array.isArray(o.pmin) && o.pmin.length === 3) return o.pmin.map(n => Math.max(0, Number(n) || 0));
+    const len = Number(o && o.periodLen);
+    const full = Number.isFinite(len) && len > 0 ? len : 20;
+    const per = o && Array.isArray(o.periods) ? o.periods : [true, true, true];
+    return [0, 1, 2].map(i => per[i] === false ? 0 : full);
+}
+
+function periodsText(pmin) {
+    const total = sumMin(pmin);
+    if (!total) return "";
+    const played = pmin.map((m, i) => ({ m, i })).filter(x => x.m > 0);
+    const even = played.length === 3 && played.every(x => x.m === played[0].m);
+    return total + " minuter spelade" + (even ? "" : " (" + played.map(x => "P" + (x.i + 1) + " " + x.m).join(" · ") + ")");
+}
+
+function openDlg(d) {
+    if (typeof d.showModal === "function") d.showModal();
+    else d.setAttribute("open", "");
+}
+function closeDlg(d) {
+    if (typeof d.close === "function") d.close();
+    else d.removeAttribute("open");
+}
+
+// Räddningsprocent för en delmängd händelser
+function statTile(label, evs, cls) {
+    const c = counts(evs);
+    return tileEl(label, pct(c.saves, c.shots), cls, c.shots ? "(" + c.saves + "/" + c.shots + ")" : "");
+}
+
+const isShot = e => e.t === "k" || e.t === "r" || e.t === "g";
+
+// Fyller rutor för period, spelläge och zoner. box = { p, m, z, zl }
+function fillBreakdown(events, pmin, box) {
+    box.p.textContent = "";
+    [0, 1, 2].forEach(i => {
+        const label = "P" + (i + 1) + " · " + (pmin[i] ? pmin[i] + " min" : "spelade ej");
+        box.p.appendChild(statTile(label, events.filter(e => e.p === i), "two"));
+    });
+    const unknown = events.filter(e => e.p === undefined || e.p === null);
+    if (unknown.some(isShot)) box.p.appendChild(statTile("Period okänd", unknown, "two"));
+
+    box.m.textContent = "";
+    [["Lika", ""], ["Övertal", "o"], ["Undertal", "u"]].forEach(([label, key]) => {
+        box.m.appendChild(statTile(label, events.filter(e => (e.pp || "") === key), "two"));
+    });
+
+    const withZone = events.filter(e => (e.t === "k" || e.t === "r") && e.where);
+    box.z.textContent = "";
+    box.zl.hidden = withZone.length === 0;
+    box.z.hidden = withZone.length === 0;
+    if (withZone.length) {
+        Object.keys(WHERE).forEach(k => {
+            box.z.appendChild(statTile(WHERE[k], events.filter(e => e.where === k && isShot(e)), "two"));
+        });
+    }
+}
+
+function renderPeriodCard() {
+    const has = st.events.some(isShot);
+    $("periodArea").hidden = !has;
+    if (!has) return;
+    fillBreakdown(st.events, st.pmin, { p: $("pGrid"), m: $("mGrid"), z: $("zGrid"), zl: $("zLabel") });
+}
+
+/* Period, spelläge, minuter, anteckning, zoner */
+document.querySelectorAll(".chip[data-p]").forEach(chip => chip.addEventListener("click", () => {
+    st.act = +chip.dataset.p;
+    buzz();
+    persist();
+    render();
+}));
+document.querySelectorAll(".chip[data-pp]").forEach(chip => chip.addEventListener("click", () => {
+    st.pp = chip.dataset.pp;
+    buzz();
+    persist();
+    render();
+}));
+[0, 1, 2].forEach(i => $("pm" + i).addEventListener("input", e => {
+    const n = parseInt(e.target.value, 10);
+    st.pmin[i] = Number.isFinite(n) ? Math.min(Math.max(n, 0), 60) : 0;
+    persist();
+    render();
+}));
+$("note").addEventListener("input", e => { st.note = e.target.value; persist(); });
+$("bZones").addEventListener("click", () => { st.zones = !st.zones; persist(); render(); });
+
+/* Utkast / passning */
+const distSheet = $("distSheet");
+$("bDist").addEventListener("click", () => openDlg(distSheet));
+distSheet.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.d.split("-");
+    st.events.push(tag({ t: "d", kind: parts[0], ok: parts[1] === "ok", fri: false }));
+    buzz();
+    say("");
+    persist();
+    render();
+    closeDlg(distSheet);
+}));
+$("dsCancel").addEventListener("click", () => closeDlg(distSheet));
+distSheet.addEventListener("click", e => { if (e.target === distSheet) closeDlg(distSheet); });
+
+/* Var räddningen gjordes (valfritt) */
+const zoneSheet = $("zoneSheet");
+let zoneTarget = null;
+function openZone(ev) { zoneTarget = ev; openDlg(zoneSheet); }
+zoneSheet.querySelectorAll("[data-zone]").forEach(b => b.addEventListener("click", () => {
+    if (zoneTarget) zoneTarget.where = b.dataset.zone;
+    zoneTarget = null;
+    buzz();
+    persist();
+    render();
+    closeDlg(zoneSheet);
+}));
+$("zsSkip").addEventListener("click", () => { zoneTarget = null; closeDlg(zoneSheet); });
+zoneSheet.addEventListener("click", e => { if (e.target === zoneSheet) { zoneTarget = null; closeDlg(zoneSheet); } });
+
 /* ---------- Historik och säsong (v2) ---------- */
 const HKEY = "malvakt-hist-v2-1";
 
@@ -1251,8 +1513,8 @@ function snapshot() {
         away: (st.away || "").trim(),
         homeScore: st.homeScore ?? "",
         awayScore: st.awayScore ?? "",
-        periods: st.periods.slice(),
-        periodLen: st.periodLen,
+        pmin: st.pmin.slice(),
+        note: (st.note || "").trim(),
         minutes: st.minutes,
         events: JSON.parse(JSON.stringify(st.events))
     };
@@ -1281,6 +1543,8 @@ function shortDate(iso) {
     if (!m) return "";
     return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
 }
+
+function lvIdx(l) { const i = LEVELS.indexOf(l); return i < 0 ? 99 : i; }
 
 // Namnförslag på målvakt i matchfältet, så att samma namn skrivs likadant varje gång
 function fillNames() {
@@ -1323,9 +1587,10 @@ function openMatch(id) {
     const unsaved = st.events.length > 0 && snapSig() !== st.savedSig && st.editId !== id;
     if (unsaved && !confirm("Matchen du jobbar med är inte sparad. Ersätta den med den valda matchen?")) return;
 
-    const keepWake = st.wake;
+    const keepWake = st.wake, keepZones = st.zones;
     st = defaults();
     st.wake = keepWake;
+    st.zones = keepZones;
     st.editId = m.id;
     st.date = m.date || today();
     st.keeper = m.keeper || "";
@@ -1335,8 +1600,8 @@ function openMatch(id) {
     st.away = m.away || "";
     st.homeScore = m.homeScore ?? "";
     st.awayScore = m.awayScore ?? "";
-    st.periods = Array.isArray(m.periods) ? m.periods.slice() : [true, true, true];
-    st.periodLen = m.periodLen;
+    st.pmin = pminOf(m);
+    st.note = m.note || "";
     st.events = JSON.parse(JSON.stringify(m.events || []));
     syncInputs();
     render();
@@ -1410,6 +1675,12 @@ function renderHist() {
         const act = document.createElement("div");
         act.className = "hact";
         act.hidden = true;
+        if (m.note) {
+            const note = document.createElement("p");
+            note.className = "h-note";
+            note.textContent = m.note;
+            act.appendChild(note);
+        }
         act.append(
             button("Öppna / ändra", "sec", () => openMatch(m.id)),
             button("Ta bort", "sec", () => deleteMatch(m.id))
@@ -1431,10 +1702,12 @@ let filtersInit = false;
 function fillFilters() {
     const keepers = [...new Set(hist.map(m => m.keeper || ""))].sort((a, b) => a.localeCompare(b, "sv"));
     const seasons = [...new Set(hist.map(m => seasonOf(m.date)).filter(Boolean))].sort().reverse();
-    const kSel = $("fKeeper"), sSel = $("fSeason");
-    const kPrev = kSel.value, sPrev = sSel.value;
+    const levels = [...new Set(hist.map(m => m.level || ""))].sort((a, b) => lvIdx(a) - lvIdx(b));
+    const kSel = $("fKeeper"), sSel = $("fSeason"), lSel = $("fLevel");
+    const kPrev = kSel.value, sPrev = sSel.value, lPrev = lSel.value;
     kSel.textContent = "";
     sSel.textContent = "";
+    lSel.textContent = "";
     const add = (sel, v, t) => {
         const o = document.createElement("option");
         o.value = v;
@@ -1445,13 +1718,17 @@ function fillFilters() {
     keepers.forEach(k => add(kSel, "k:" + k, k || "(utan namn)"));
     add(sSel, "*", "Alla säsonger");
     seasons.forEach(s => add(sSel, s, "Säsong " + s));
+    add(lSel, "*", "Alla nivåer");
+    levels.forEach(l => add(lSel, "l:" + l, l ? "Nivå " + l : "(utan nivå)"));
 
     // Första gången: senaste säsongen, och målvakten om det bara finns en
     const kWant = filtersInit ? kPrev : (keepers.length === 1 ? "k:" + keepers[0] : "*");
     const sWant = filtersInit ? sPrev : (seasons[0] || "*");
+    const lWant = filtersInit ? lPrev : "*";
     const has = (sel, v) => [...sel.options].some(o => o.value === v);
     kSel.value = has(kSel, kWant) ? kWant : "*";
     sSel.value = has(sSel, sWant) ? sWant : "*";
+    lSel.value = has(lSel, lWant) ? lWant : "*";
     if (hist.length) filtersInit = true;
 }
 
@@ -1527,9 +1804,11 @@ function drawChart(points, avg) {
 
 function renderSeason() {
     fillFilters();
-    const kv = $("fKeeper").value, sv = $("fSeason").value;
-    const ms = hist
-        .filter(m => (kv === "*" || "k:" + (m.keeper || "") === kv) && (sv === "*" || seasonOf(m.date) === sv))
+    const kv = $("fKeeper").value, sv = $("fSeason").value, lv = $("fLevel").value;
+    const byKS = m => (kv === "*" || "k:" + (m.keeper || "") === kv) && (sv === "*" || seasonOf(m.date) === sv);
+    const baseMs = hist.filter(byKS);
+    const ms = baseMs
+        .filter(m => lv === "*" || "l:" + (m.level || "") === lv)
         .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.savedAt || "").localeCompare(b.savedAt || ""));
 
     $("sEmpty").hidden = ms.length > 0;
@@ -1549,6 +1828,7 @@ function renderSeason() {
     $("sTitle").textContent = kv === "*" ? "Alla målvakter" : (kv.slice(2) || "Utan namn");
     $("sSub").textContent = [
         sv === "*" ? "Alla säsonger" : "Säsong " + sv,
+        lv === "*" ? "Alla nivåer" : (lv.slice(2) ? "Nivå " + lv.slice(2) : "Utan nivå"),
         ms.length + (ms.length === 1 ? " match" : " matcher"),
         minutes ? minutes + " minuter" : ""
     ].filter(Boolean).join(" · ");
@@ -1567,6 +1847,24 @@ function renderSeason() {
         tileEl("Målvaktens mål/assist", c.gkTotal, "two")
     );
 
+    // Alla nivåer i urvalet (målvakt och säsong), så att nivåerna kan jämföras
+    const lg = $("sLevels");
+    lg.textContent = "";
+    [...new Set(baseMs.map(m => m.level || ""))].sort((a, b) => lvIdx(a) - lvIdx(b)).forEach(l => {
+        const lm = baseMs.filter(m => (m.level || "") === l);
+        const cc = counts(lm.flatMap(m => m.events || []));
+        const label = (l ? "Nivå " + l : "Utan nivå") + " · " + lm.length + (lm.length === 1 ? " match" : " matcher");
+        lg.appendChild(tileEl(label, pct(cc.saves, cc.shots), "two" + (lv === "l:" + l ? " good" : ""),
+            cc.shots ? "(" + cc.saves + "/" + cc.shots + ")" : ""));
+    });
+
+    const dg = $("sDist");
+    dg.textContent = "";
+    dg.append(
+        tileEl("Utkast lyckade", pct(c.ukOk, c.ukN), "two", c.ukN ? "(" + c.ukOk + "/" + c.ukN + ")" : ""),
+        tileEl("Passningar lyckade", pct(c.paOk, c.paN), "two", c.paN ? "(" + c.paOk + "/" + c.paN + ")" : "")
+    );
+
     const wc = {}, hc = {};
     Object.keys(WHERE).forEach(k => { wc[k] = 0; });
     Object.keys(HOW).forEach(k => { hc[k] = 0; });
@@ -1579,6 +1877,9 @@ function renderSeason() {
     fillTiles($("sHow"), HOW, hc, "two");
     $("sFine").textContent = (noDetail ? noDetail + " mål saknar detaljer. " : "") +
         "Ett mål kan ha flera situationer och räknas då i flera rutor.";
+
+    const pm = [0, 1, 2].map(i => ms.reduce((s, m) => s + pminOf(m)[i], 0));
+    fillBreakdown(all, pm, { p: $("sP"), m: $("sM"), z: $("sZ"), zl: $("sZL") });
 
     const pts = ms
         .map(m => { const k = counts(m.events || []); return { v: k.shots ? (k.saves / k.shots) * 100 : null, date: m.date }; })
@@ -1612,6 +1913,7 @@ document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () =>
 $("bSaveM").addEventListener("click", saveMatch);
 $("fKeeper").addEventListener("change", renderSeason);
 $("fSeason").addEventListener("change", renderSeason);
+$("fLevel").addEventListener("change", renderSeason);
 
 /* ---------- Bild ---------- */
 function fileName(withDetails) {
@@ -1631,7 +1933,10 @@ async function renderImage(withDetails) {
     }
 
     const targets = [$("captureArea")];
-    if (withDetails) targets.push($("detailArea"));
+    if (withDetails) {
+        if (!$("periodArea").hidden) targets.push($("periodArea"));
+        targets.push($("detailArea"));
+    }
 
     const canvases = [];
     targets.forEach(el => el.classList.add("flat"));
